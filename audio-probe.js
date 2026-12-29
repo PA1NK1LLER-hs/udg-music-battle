@@ -99,7 +99,7 @@ function createAudioProbe({
     return { ok: false, reason, ...extra };
   }
 
-  async function rawProbe(url) {
+  async function rawProbe(url, minSeconds = minDurationSeconds) {
     if (!url || typeof url !== 'string') return failure('invalid_url');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -166,7 +166,7 @@ function createAudioProbe({
         return failure('not_audio', { status, contentType, totalBytes, bytes });
       }
       let durationSeconds = null;
-      if (minDurationSeconds > 0 && typeof parseDurationImpl === 'function') {
+      if (minSeconds > 0 && typeof parseDurationImpl === 'function') {
         try {
           const parsed = Number(
             await parseDurationImpl(Buffer.concat(chunks), { contentType, status, totalBytes, mimeType: '' })
@@ -176,14 +176,14 @@ function createAudioProbe({
           // 少见的编码格式可能无法从开头片段解析时长，交给浏览器端最终校验，避免误杀。
           durationSeconds = null;
         }
-        if (durationSeconds !== null && durationSeconds + 0.1 < minDurationSeconds) {
+        if (durationSeconds !== null && durationSeconds + 0.1 < minSeconds) {
           return failure('duration_too_short', {
             status,
             contentType,
             totalBytes,
             bytes,
             durationSeconds,
-            minDurationSeconds,
+            minDurationSeconds: minSeconds,
           });
         }
       }
@@ -208,10 +208,17 @@ function createAudioProbe({
    * 探测一个音频 URL。返回 { ok, reason, status, contentType, bytes, cached }，
    * 不抛出网络错误（统一折算成 ok:false），便于调用方决定换歌。
    */
-  async function checkUrl(url, { force = false } = {}) {
+  async function checkUrl(url, { force = false, minDurationSeconds: requestedMinDuration } = {}) {
     const key = String(url || '');
+    const requestedMin = Number(requestedMinDuration);
+    const requiredMinDuration = Number.isFinite(requestedMin) && requestedMin > 0
+      ? requestedMin
+      : minDurationSeconds;
+    // 普通探测缓存可能只验证了 18 秒；首页 BGM 要求整首歌至少 90 秒，
+    // 这类更严格的校验不能复用普通缓存或并发请求的结果。
+    const needsStrongerCheck = requiredMinDuration > minDurationSeconds;
     const cached = urlCache.get(key);
-    if (!force && cached) {
+    if (!force && !needsStrongerCheck && cached) {
       if (cached.expiresAt > Date.now()) {
         stats.cacheHits += 1;
         return { ...cached, cached: true };
@@ -219,15 +226,16 @@ function createAudioProbe({
       urlCache.delete(key);
     }
     const pending = inflight.get(key);
-    if (pending) return pending;
+    if (pending && !needsStrongerCheck) return pending;
     let promise;
     promise = withLimit(async () => {
       stats.probes += 1;
-      const result = await rawProbe(key);
+      const result = await rawProbe(key, requiredMinDuration);
       if (result.ok) stats.passed += 1;
       else stats.failed += 1;
       const stored = { ...result, checkedAt: Date.now(), cached: false };
-      remember(key, stored);
+      // 严格校验失败只代表“不够长/不是完整歌曲”，不能污染普通游戏探测的失败缓存。
+      if (result.ok || !needsStrongerCheck) remember(key, stored);
       return stored;
     }).finally(() => {
       if (inflight.get(key) === promise) inflight.delete(key);

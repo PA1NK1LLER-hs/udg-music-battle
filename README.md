@@ -1,6 +1,6 @@
 # UDG 听歌抢答 · 账号 / 排行榜 / 预生成题包版
 
-双人实时听歌识曲 MVP：**Altcha 人机校验 → 登录 / 注册 → 立即匹配（等待超时自动匹配人机）→ 10 题听歌 4 选 1 → 结算**。登录只需昵称 + 密码；注册需补全年龄、性别、微信号（可选），成功后立即登录。支持实时在线人数、独立资料页、按用户名搜索好友、查看对方战绩、好友申请/在线邀请，以及按公网 IP 自动识别省份、局数与胜率综合排行榜、对局内左右聊天和带本站二维码的分享海报。站方可通过独立管理台 `/admin.html` 粘贴网易云歌手分享文本/主页链接来维护音乐人名册和头像。
+双人实时听歌识曲 MVP：**Altcha 人机校验 → 登录 / 注册 → 立即匹配（等待超时自动匹配人机）→ 10 题听歌 4 选 1 → 结算**。登录只需昵称 + 密码；注册需补全年龄、性别、微信号（可选），成功后立即登录。支持实时在线人数、独立资料页、按用户名搜索好友、查看对方战绩、好友申请/在线邀请、问题反馈、首页网易云完整歌曲背景音乐与独立音效开关，以及按公网 IP 自动识别省份、局数与胜率综合排行榜、对局内左右聊天和带本站二维码的分享海报。站方可通过主管理台 `/admin.html` 维护音乐人名册、用户、反馈、人机难度与首页背景音乐，也可通过独立维护台 `/songs` 专门维护首页背景音乐。
 
 > 当前仓库既是本地联调版本，也用于公网部署（部署到服务器前请先确认环境变量与 HTTPS 配置）。音乐来自第三方 MFC 网易云 API，多数歌曲只有 30/45 秒试听片段。
 
@@ -80,12 +80,17 @@ npm run dev
 - **聊天**：对局内随时可发；每条最多 100 字符、每 2 秒 1 条、每位玩家每局最多 1000 条；基础控制字符过滤，暂无敏感词库。对局页对手消息靠左、自己的消息靠右。**真人局和人机局正常结束后都进入赛后阶段，玩家可继续聊天直到对手离开；人机不回复聊天。对手离开后聊天输入禁用并提示，未离开的一方仍可打开结算或自行返回首页；离场判负的对局没有赛后聊天。**
 - **游戏页布局**：左侧对手、右侧自己；双方信息含昵称、属地、年龄/性别；微信号以 `wechat:xxx` 展示在各自年龄/性别/属地下一行，完整显示不省略、未填写不显示；点击或触摸整行即可复制微信号（没有额外按钮或说明文字）。
 - **结算、再战与分享**：10 题结束后结算以浮层盖在答题页上，显示双方总分、每题对错与得分、双方昵称与微信号；选择「继续聊天」会收起浮层但保留房间、聊天和「查看结算」入口。真人局赛后可由任意一方发起再战邀请，另一方接受后**在同一房间**重置比分和题目进入第 2 局（`rematch:started {round, total}` 会重置双方界面），拒绝、取消或超时不会影响尚未离开的玩家继续聊天；人机局赛后玩家点击「再来一局」即向人机发起邀请，人机在 `BOT_REMATCH_ACCEPT_MS`（默认 600 毫秒）后自动接受并在同一房间开始下一局，开始前仍可取消；若 `BOT_POSTGAME_WAIT_MS`（默认 10 秒）内未发起邀请，人机自动离开，聊天关闭并提示「对方已离开」，玩家可返回首页或重新匹配。一方离开后其本人返回首页并清理其再战邀请，另一方仍留在房间只读查看聊天历史：聊天与再战禁用、不自动弹结算，可点击「查看结算」「再来一局」或返回首页；房间空闲超过 `POSTGAME_IDLE_MS`（默认 5 分钟，发消息重置计时）会自动关闭并提示。页面底部和结算页可生成 900×1200 PNG 海报（邀请海报或比分海报，含本站首页二维码），支持下载或长按保存。
+- **问题反馈**：登录后可从入口页「问题反馈」进入独立页面 `/feedback`，选择问题/建议/音乐人并提交 5–1000 字反馈，可查看自己的全部反馈、管理员回复并删除自己的反馈；同一用户每分钟最多提交 3 条。主管理台「问题反馈」页签可按状态/类型筛选、回复或删除反馈，用户端会显示回复内容。
+- **首页音乐维护台 `/songs`**：使用独立账号 `SONG_ADMIN_USERNAME` / `SONG_ADMIN_PASSWORD` 登录（两者未配置时入口关闭），主管理员账号也可在 `/songs` 直接登录。该页面只维护首页背景音乐，**不再绑定音乐人**，也不调用名册/曲库接口。粘贴网易云歌曲分享文本、链接、短链或歌曲 ID 即可识别歌曲；服务端通过 `/song/detail` 校验并复用音频探测，只接受可完整播放且时长至少 90 秒的歌曲，最多 20 首，重复歌曲不会重复添加，可启用/停用或删除。独立歌曲维护账号与主管理员均可访问 `GET/POST /api/admin/home-bgm`、`PATCH/DELETE /api/admin/home-bgm/:id`。
+- **首页背景音乐**：由 `/songs` 首页音乐维护台或主管理台 `/admin.html` 的「首页音乐」页签维护（最多 20 首）。首页导航下方、登录卡片上方放置**始终可见的扁平黑白灰像素风 MP3 播放器**：随机起始、显示歌名/歌手、播放/暂停、上一首/下一首、歌曲列表弹窗、20 段像素进度条与时间、10 格音量条（可点击或方向键调节）、MP3 栏内 `SFX` 音效开关、完整播放（不截断 10 秒）；播放地址由 `/api/home-bgm/:id` 返回，曲目失败会自动尝试下一首并提示。用户主动播放后切换排行榜/音乐人名册/好友/问题反馈/个人资料等页面**不暂停**，仅匹配进入对局时自动暂停，返回首页自动续播；音量偏好保存在本地。曲库为空时播放器不隐藏，显示 `EMPTY` 空态。
+- **音效**：使用 Web Audio API 实时合成短音效（无额外音频文件），覆盖点击、匹配、答对/答错、胜负、邀请、消息、复制等关键事件；音效开关位于首页 MP3 播放栏（`SFX` / `OFF`），独立于背景音乐播放键，偏好保存在本地。浏览器自动播放限制下需先有用户手势，音效不会阻塞或替换答题歌曲。
 
 ### 界面
 
 - 移动优先单列布局，像素字体、Y2K 窗口元素与酸性色电子嘻哈视觉；登录后入口页显示账号摘要、属地、个人中心、好友、排行榜和分享按钮。
 - 匹配等待页使用像素风收音机循环动图 `public/assets/queue-search.gif`（160×160、24 帧透明背景，由 `.tmp/make-queue-gif.js` 生成），以 `image-rendering: pixelated` 显示，替代旧的 CD 图标与虚线圆环。
 - 资料页、好友页、他人资料页使用完整页面（独立地址 `/profile`、`/friends`、`/user/:id`），仍保留单页内的对局 WebSocket，因此可随时收到好友申请与在线邀请；对局页为左对手 / 右自己的双栏卡片，点击对手头像打开小型好友气泡（不占对局版面），弹窗只保留排行榜、分享海报与对局邀请。对局内可直接添加真人或人机好友：真人调用真实接口并实时显示等待/已是好友/自己的状态；人机保持相同按钮与本地「等待验证」状态，不绕过真实用户接口。
+- 入口页导航为「排行榜 / 音乐人名册 / 好友 / 问题反馈」，桌面与手机均保持四列单行；顶栏「音乐」「音效」按钮已移除，原规则速览（10 题 / 10 秒 / 先答对 +10）与「入场 / ENTER」「先过这一关」提示已移除，人机校验改为扁平浅色样式，登录/注册/开始匹配顺序保持在 MP3 下方不变。音乐人名册为独立页面 `/artists`，可展开查看音乐人的本站曲库或网易云热歌；扁平黑白灰像素风 MP3 播放器位于导航下方、登录卡片上方，空列表时仍占位显示。管理台顶部有「音乐人名册 / 用户管理 / 问题反馈 / 人机难度 / 首页音乐」五个页签；`/songs` 仅维护首页背景音乐，不绑定音乐人。问题反馈页提示也可以加微信 `PA1NK1LLER-` 直接反馈。
 
 ## API 一览
 
@@ -105,6 +110,11 @@ npm run dev
 | GET | `/api/leaderboard` | 排行榜 |
 | POST | `/api/logout` | 清除登录 Cookie |
 | GET | `/api/artists` | 当前音乐人名册（含头像、来源与总数统计） |
+| GET | `/api/artists/:id/songs` | 音乐人歌曲列表：本站曲库已指定歌曲优先，否则回退网易云热歌 |
+| GET | `/api/home-bgm` | 已启用的首页背景音乐列表（最多 20 首，含歌曲元数据、封面与随机起始索引；播放地址不直接暴露） |
+| GET | `/api/home-bgm/:id` | 获取指定已启用首页歌曲的完整播放地址（服务端探测并缓存，不截断 10 秒） |
+| GET / POST | `/api/feedback/mine`、`/api/feedback` | 当前用户的反馈列表 / 提交反馈 |
+| DELETE | `/api/feedback/:id` | 删除自己的反馈 |
 | POST | `/api/artists` | 旧增加接口已关闭（统一返回 403 `ADMIN_REQUIRED`）；请使用 `/api/admin/artists` |
 | POST | `/api/admin/login` | 管理员登录（账号由环境变量配置） |
 | GET | `/api/admin/me` | 当前管理员登录状态 |
@@ -113,6 +123,17 @@ npm run dev
 | POST | `/api/admin/artists` | 管理员导入歌手：`input/text/link/name` 可传整段分享文本、短链或主页链接 |
 | DELETE | `/api/admin/artists/:id` | 管理员软删除歌手 |
 | POST | `/api/admin/artists/refresh` | 管理员强制刷新全部歌手元数据 |
+| POST | `/api/song-admin/login` / `/api/song-admin/logout` | 首页音乐维护台登录 / 退出：独立歌曲维护账号或主管理员账号均可直接登录（独立账号需环境变量启用） |
+| GET | `/api/song-admin/me` | 当前歌曲维护台或主管理员会话 |
+| GET / POST | `/api/admin/songs` | 歌曲维护台曲库列表 / 添加歌曲（支持 `artistIds`；不再维护首页背景音乐） |
+| POST | `/api/admin/songs/:id/artists` | 调整歌曲所属音乐人 |
+| DELETE | `/api/admin/songs/:id` | 从本站曲库删除歌曲 |
+| GET / POST | `/api/admin/home-bgm` | 首页音乐维护台账号或主管理员读取首页音乐列表 / 识别并添加首页音乐（≥90 秒、可完整播放、最多 20 首） |
+| PATCH / DELETE | `/api/admin/home-bgm/:id` | 首页音乐维护台账号或主管理员启用/停用或删除首页音乐 |
+| GET | `/api/admin/users` | 主管理员查看用户、资料与实时在线/游戏中/离线状态（不返回密码） |
+| GET | `/api/admin/feedback` | 主管理员查看反馈与待处理/已回复统计 |
+| POST / DELETE | `/api/admin/feedback/:id/reply`、`/api/admin/feedback/:id` | 回复 / 删除反馈 |
+| GET / PUT | `/api/admin/settings/bot` | 读取 / 保存人机难度预设（easy / normal / hard） |
 | GET | `/api/share` | 分享二维码 |
 | GET | `/api/altcha/challenge` | 获取 Altcha 挑战 |
 | POST | `/api/verify` | 校验 Altcha 并签发通行证 Cookie |
@@ -124,13 +145,16 @@ npm run dev
 npm run test:scoring       # 确定性计分测试：先答对 +10、后答对 +6、答错 0、结算胜负
 npm run test:roster        # 音乐人名册种子与热门前五抽取
 npm run test:admin         # 管理员登录隔离、分享文本/短链导入、头像入库、软删除与退出
-npm run test:admin-ui      # 管理台页面 DOM：登录、头像渲染、导入、删除与退出
+npm run test:admin-ui      # 管理台页面 DOM：登录、名册、用户管理、问题反馈回复、人机难度、首页音乐增删/启停、退出
+npm run test:library-admin # 歌曲维护台权限（含首页音乐维护与主管理员直登）、歌曲入库/音乐人归属、首页音乐添加与≥90 秒校验/启停/删除、反馈闭环、用户管理与人机设置
+npm run test:songs-ui      # 首页音乐维护台页面 DOM：登录、只调用首页音乐接口、添加无艺人绑定、搜索、启停、删除与退出
 npm run test:audio         # 音频探测：状态码/类型/字节/时长校验、缓存/合并/并发、坏歌替换与浏览器报错重试
 npm run test:prepare       # 音频准备协议：双方 ready 才开题、超时重试、旧 attempt 防护、重试上限
 npm run test:proxy         # 可信代理真实 IP：X-Forwarded-For、单 IP 30 连接、地区解析
 npm run test:integration   # 真实 Altcha + 两个 WebSocket 客户端完整对局（含好友邀请、再战第二局、赛后聊天/离开、资料与排行榜）
 npm run test:bot           # 人机兜底、在线人数、取消匹配不触发人机、离场判负、即时揭晓、人机赛后聊天/10 秒离开/再战自动接受
-npm run test:ui            # jsdom 前端冒烟：登录注册、资料/好友、游戏页、结算浮层与继续聊天、再战邀请、对手头像好友气泡、分享海报
+npm run test:home-audio    # 首页音乐 UI：扁平黑白灰 MP3 始终显示、随机起始/完整播放、上一首/下一首/列表弹窗、20 段进度/10 格音量、空态、切页不暂停/对局暂停、音效开关与本地偏好
+npm run test:ui            # jsdom 前端冒烟：登录注册、资料/好友、问题反馈、独立名册与歌曲展开、游戏页、结算浮层与继续聊天、再战邀请、分享海报
 npm test                   # 依次运行全部测试
 ```
 
@@ -146,10 +170,15 @@ npm test                   # 依次运行全部测试
 - `test/integration.js`：通过。覆盖真实 Altcha 求解、未登录 WebSocket 401、显式登录/注册模式、重复注册拒绝、缺失资料校验、密码错误提示、自动模式兼容、资料修改、属地注入、排行榜初始为空、排队/取消、双人匹配、10 题、聊天限频、结算计入排行榜与胜率、退出登录等；并验证独立资料、昵称搜索不泄露微信号、好友申请/接受及 WebSocket 好友事件、好友在线状态、查看好友资料与战绩、非好友不能邀请、在线邀请/拒绝/接受后进入同一对局、好友再战第二局（双方在同一房间、比分从 0:0 重置、计入两场）、再战邀请取消/拒绝/过期、赛后继续聊天、一方离开后通知并禁止继续聊天。
 - `test/bot-presence.js`：通过。覆盖 `/api/health` 与 `/api/me` 的在线人数、匹配队列人数、取消匹配不触发人机、单人等待超过阈值后自动匹配人机、作答后立即返回个人 `answer:result`（正确/错误都与最终揭晓一致）、人机追答、先/后手计分、双方作答后即时揭晓、离场判负、人机本身不进入排行榜（真人场次正常记录）、人机赛后聊天只回显不回复、等待 `BOT_POSTGAME_WAIT_MS` 后自动离开（玩家保留只读历史房间并禁用聊天）、10 秒内邀请再战人机自动接受并复用同一房间开始第 2 局。
 - `test/ui-smoke.js`：通过。覆盖登录/注册页签切换、登录只显示昵称密码、注册全字段与注册后立即登录、独立资料页默认只读/不聚焦输入框/展开编辑后取消或保存、个人战绩、好友页签/搜索/申请/查看他人战绩/添加好友/在线邀请与拒绝/收到邀请弹窗、排行榜弹窗与综合分、游戏页对手左/自己右布局、年龄/性别/地区下一行的微信号及点击复制、真实在线人数 +10 的显示、首次点击解锁音频与跨题复用同一个 `Audio` 元素、作答后个人即时反馈（含答错立即提示）、完整答案不提前揭晓、`question:complete` 即时揭晓、左右聊天、结果浮层、继续聊天与查看结算切换、对手头像好友气泡与添加好友、再战邀请/取消/拒绝/接受及第二局界面重置、人机好友按钮本地等待状态、人机赛后聊天/邀请再战/10 秒后离开与中性提示、对手离开后只读历史聊天且不自动弹结算、空闲超时回首页提示、分享海报与下载、退出后重新登录。
+- `test/home-audio-ui.js`：通过。覆盖首页四列单行导航、规则/入场提示已移除、顶栏音乐与音效按钮已移除、浅色人机校验、扁平黑白灰 MP3 位于导航下方且紧邻入口卡片、空态不隐藏、20 段进度与 10 格音量、随机起始、播放/暂停、上一首/下一首、列表弹窗、点当前歌曲不反向暂停、完整播放（不截断 10 秒）、切到名册页不暂停/返回首页续播、播放失败自动切下一首、MP3 栏音效开关与本地偏好。
+- `test/home-audio-empty.js`：通过。覆盖没有已启用首页音乐时 MP3 仍显示 `EMPTY` 占位、按钮禁用、进度与音量像素段仍渲染。
+- `test/bgm-screen.js`：通过。覆盖切到首页/队列/名册/反馈/资料/好友/用户页背景音乐不暂停，仅进入对局自动暂停并保留续播意图，离开对局后自动恢复。
+- `test/admin-ui.js` / `test/library-admin.js` / `test/songs-ui.js`：通过。覆盖主管理台首页音乐页签添加/重复拒绝/时长不足拒绝/启用停用/删除；独立歌曲维护账号与主管理员均可维护首页背景音乐（主管理员可直接从 `/songs` 登录）；`/songs` 首页音乐维护台只调用首页音乐接口、无音乐人绑定、添加/搜索/启停/删除与退出；并回归名册、用户、反馈、人机难度、曲库入库与音乐人归属。
 - `test/leaderboard.js`：通过。验证综合分 `胜率 × 局数 ÷ (局数 + 2)` 的计算、零局排除、1 局 100%（33.3）排在 10 局 90%（75）之后，以及 `winRate` 仍同步返回。
-- **本次验证（管理员后台 + 头像 + 音频链接兼容）**：`scoring`、`leaderboard`、`artists-roster`、`admin`、`admin-ui`、`audio-probe`、`audio-prepare`、`proxy-ip`、`integration`、`bot-presence`、`ui-smoke` 全部通过（Node.js 22.20）；本机 MFC 的 `/song/url/v1` 返回 404 时，`music.js` 自动回退到 `/song/url`（128kbps），线上仍优先使用 `/song/url/v1`。
+- **最新验证（首页扁平黑白灰 MP3 + 首页音乐维护台 + 反馈提示 + 音效）**：`scoring`、`leaderboard`、`artists-roster`、`admin`、`admin-ui`、`library-admin`、`songs-ui`、`audio-probe`、`audio-prepare`、`proxy-ip`、`postgame-room`、`integration`、`bot-presence`、`home-audio-ui`、`home-audio-empty`、`bgm-screen`、`ui-smoke` 全部通过（Node.js 22.20，17 套）；本机 MFC 的 `/song/url/v1` 返回 404 时，`music.js` 自动回退到 `/song/url`（128kbps），线上仍优先使用 `/song/url/v1`。首页音乐识别兼容网易云 `/song/detail` 的 `duration` 与 `dt` 字段，并要求可完整播放且时长 ≥ 90 秒。
 - **管理员后台与名册**：通过。管理台 URL 为 `/admin.html`；测试覆盖管理员登录/退出、普通用户与管理员会话隔离、粘贴分享文本或短链解析、重复导入 409、非法域名 400、导入后歌手头像写入 SQLite 并在管理台和用户端渲染、删除后从名册移除、旧普通用户提交接口返回 `POST /api/artists` 403；本地与公网名册头像接口可读取；名册种子校验覆盖删除项、新增项、Taco 正确 ID、热门前五随机抽取与名称/ID 唯一性。
 - **真实浏览器验证（赛后只读改造前的基线）**：使用独立本地测试库与服务（`127.0.0.1:3200`）+ 真实 Chrome 跑完了完整社交/对局流程：注册登录、独立资料页（打开与展开编辑均不聚焦输入框）、好友搜索/申请/通过、在线邀请/接受、局内微信号真实剪贴板复制、好友气泡、真人双人 10 题 + 赛后聊天、同房再战第二局、离开后禁聊、资料与好友页战绩、人机同按钮/局内与赛后聊天只回显不回复/10 秒内未发再战邀请则人机自动离开/10 秒内邀请再战则自动接受并在同房间开始第二局、移动端资料/好友/名册。共 **60 项检查全部通过**，生成 **30 张**真实浏览器截图与 `output/playwright/real-e2e/report.json`（3 条初始登录探测的预期 409 控制台记录，无页面异常、无 WS 错误）。`design/friends-profile/screenshots/` 也已用更新后的静态预览重新生成。生产站点未改动。
+- **真实浏览器验证（首页扁平黑白灰 MP3 / 首页音乐维护台）**：在本地 3100（`0.0.0.0:3100`，`DEV_SKIP_CAPTCHA=true`，使用本地真实 SQLite 与本地 MFC）使用真实 Chrome 验证：桌面与 390px 手机导航均四列单行、无横向溢出、无规则/入场提示、顶栏音乐与音效按钮已移除、扁平黑白灰 MP3 在导航下方且空列表仍显示 `EMPTY`，登录与开始匹配仍在 MP3 下方；`/songs` 的「主管理台」链接指向 `/admin.html`、页面无艺人选择器、主管理员可直接登录；通过页面添加真实网易云歌曲「起风了」（5:26）成功，首页列表切歌后显示 `PLAY` 与「正在播放 · 点击暂停」，验证后删除临时歌曲并恢复本机原有首页音乐。真实浏览器截图见 `.tmp/pw/home-music-check/` 与 `design/friends-profile/screenshots/flat-home-*.png`。未部署生产。
 - **匹配等待页动图（本轮）**：真实 Chrome 检查 `http://127.0.0.1:3100` 的等待页：`queue-search.gif` 自然尺寸 160×160、以 `image-rendering: pixelated` 显示为 168×168，两个时间点截图不同（动画生效），无资源加载失败；`public/index.html` 与 `public/style.css` 已切到新动图，旧 CD/虚线圆环已移除。
 
 ## 配置
@@ -189,6 +218,7 @@ npm test                   # 依次运行全部测试
 | `PREPARE_TIMEOUT_MS` | `1500` | 旧配置兼容项；新流程不再使用「到点强制开题」 |
 | `PUBLIC_BASE_URL` | 空（按请求 Host 推断） | 分享二维码指向的站点根地址；公网部署时设为如 `https://your-domain.com` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | 见配置 | 管理台登录账号 |
+| `SONG_ADMIN_USERNAME` / `SONG_ADMIN_PASSWORD` | 空（未启用） | 首页音乐维护台 `/songs` 的独立账号；两者都配置后才可用独立账号登录，主管理员也可用主管理员账号直接登录 |
 | `ADMIN_COOKIE_SECONDS` | `28800` | 管理员会话有效期（秒） |
 | `ARTIST_METADATA_BACKFILL` | `true` | 启动时后台补齐/刷新歌手头像与简介元数据（失败不影响启动） |
 | `BOT_AFTER_MS` | `10000` | 单人排队等待多久后自动匹配人机；取消匹配会取消该兜底 |
@@ -206,22 +236,25 @@ npm test                   # 依次运行全部测试
 ## 目录
 
 - [server.js](server.js)：HTTP API、Altcha、Cookie、WebSocket 接入
+- [library.js](library.js)：本站曲库、音乐人歌曲归属、首页背景音乐、问题反馈、人机难度设置与后台查询
 - [auth.js](auth.js)：SQLite 用户表、密码哈希、会话、资料、属地识别、排行榜
 - [validation.js](validation.js)：昵称/密码/资料校验
 - [game.js](game.js)：队列、房间、人机兜底、在线人数、题目流程、即时揭晓、计分、聊天、离场判负、结算入榜、赛后聊天与同房间再战
 - [packs.js](packs.js)：后台预生成题包队列
-- [music.js](music.js)：MFC API 调用、歌手解析、歌曲过滤与 URL 缓存
+- [music.js](music.js)：MFC API 调用、歌手/歌曲解析、歌曲过滤、题目与首页背景音乐 URL 获取与缓存
 - [artists.js](artists.js)：音乐人名册 SQLite 表、种子同步、提交校验与统计
 - [artists-seed.js](artists-seed.js)：初始 80 位音乐人种子（名称 + 网易云歌手 ID；线上经管理台维护后约 95 位）
-- [audio-probe.js](audio-probe.js)：音频 URL Range 探测、结果缓存/并发限制
+- [audio-probe.js](audio-probe.js)：音频 URL Range 探测、结果缓存/并发限制；支持首页背景音乐严格时长校验（≥90 秒）
 - [questions.js](questions.js)：出题与干扰项、洗牌袋
 - [config.js](config.js)：配置与音乐人种子加载
 - [music-server.js](music-server.js)：启动 MFC 独立进程
 - [scripts/dev.js](scripts/dev.js)：同时启动音乐与游戏服务
 - [public/index.html](public/index.html)、[public/app.js](public/app.js)、[public/style.css](public/style.css)：用户端前端
 - [public/admin.html](public/admin.html)、[public/admin.js](public/admin.js)、[public/admin.css](public/admin.css)：独立管理台（`/admin.html`）
+- [public/songs.html](public/songs.html)、[public/songs.js](public/songs.js)：首页音乐维护台（`/songs`，仅维护首页背景音乐，不绑定音乐人）
+- [public/assets/queue-search.gif](public/assets/queue-search.gif)：匹配等待页像素收音机循环动图
 - [artist-link.js](artist-link.js)：网易云分享文本/短链/主页链接解析与域名白名单
-- [test/scoring.js](test/scoring.js)、[test/artists-roster.js](test/artists-roster.js)、[test/admin.js](test/admin.js)、[test/admin-ui.js](test/admin-ui.js)、[test/audio-probe.js](test/audio-probe.js)、[test/audio-prepare.js](test/audio-prepare.js)、[test/leaderboard.js](test/leaderboard.js)、[test/proxy-ip.js](test/proxy-ip.js)、[test/integration.js](test/integration.js)、[test/bot-presence.js](test/bot-presence.js)、[test/ui-smoke.js](test/ui-smoke.js)：计分、名册、管理员导入/权限与 DOM、音频探测与准备协议、排行榜综合分、可信代理真实 IP、端到端、人机/在线人数/离场判负与前端冒烟测试
+- [test/scoring.js](test/scoring.js)、[test/artists-roster.js](test/artists-roster.js)、[test/admin.js](test/admin.js)、[test/admin-ui.js](test/admin-ui.js)、[test/library-admin.js](test/library-admin.js)、[test/songs-ui.js](test/songs-ui.js)、[test/audio-probe.js](test/audio-probe.js)、[test/audio-prepare.js](test/audio-prepare.js)、[test/leaderboard.js](test/leaderboard.js)、[test/proxy-ip.js](test/proxy-ip.js)、[test/integration.js](test/integration.js)、[test/bot-presence.js](test/bot-presence.js)、[test/home-audio-ui.js](test/home-audio-ui.js)、[test/home-audio-empty.js](test/home-audio-empty.js)、[test/bgm-screen.js](test/bgm-screen.js)、[test/ui-smoke.js](test/ui-smoke.js)：计分、名册、管理员导入/权限与 DOM、首页音乐维护台/首页音乐/反馈/用户/人机设置接口与 DOM、首页播放器空态/切页行为与音效、音频探测与准备协议、排行榜综合分、可信代理真实 IP、端到端、人机/在线人数/离场判负与前端冒烟测试
 - [test/stress.js](test/stress.js)、[docs/stress-test-report.md](docs/stress-test-report.md)：压测脚本与报告（支持 `STRESS_TRUST_PROXY=true` 模拟代理传递真实 IP）
 - [docs/design-and-architecture.md](docs/design-and-architecture.md)：方案文档
 - [docs/mfc-api-test-report.md](docs/mfc-api-test-report.md)：MFC API 实测记录

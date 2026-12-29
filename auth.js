@@ -784,6 +784,27 @@ function createAuth({ config = defaultConfig, dbPath = config.DB_PATH, geo = geo
     }));
   }
 
+  function listUsers({ query = '', limit = 300 } = {}) {
+    const lim = Math.max(1, Math.min(1000, Number(limit) || 300));
+    const raw = String(query || '').trim();
+    let rows;
+    if (!raw) {
+      rows = db.prepare('SELECT * FROM users ORDER BY id DESC LIMIT ?').all(lim);
+    } else {
+      const escaped = raw.replace(/[\\%_]/g, '\\$&');
+      const pattern = `%${escaped}%`;
+      if (/^\d{1,12}$/.test(raw)) {
+        rows = db.prepare("SELECT * FROM users WHERE id = ? OR nickname LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT ?").all(Number(raw), pattern, lim);
+      } else {
+        rows = db.prepare("SELECT * FROM users WHERE nickname LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT ?").all(pattern, lim);
+      }
+    }
+    return rows.map((row) => ({
+      ...toPublicUser(row),
+      updatedAt: Number(row.updated_at) || 0,
+    }));
+  }
+
   function getStats() {
     const row = db.prepare('SELECT COUNT(*) AS users, COALESCE(SUM(games_played), 0) AS played FROM users').get();
     return {
@@ -893,6 +914,7 @@ function createAuth({ config = defaultConfig, dbPath = config.DB_PATH, geo = geo
     refreshRegion,
     recordGame,
     getLeaderboard,
+    listUsers,
     getStats,
     createSessionToken,
     verifySessionToken,

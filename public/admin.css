@@ -3,6 +3,50 @@
   padding-bottom: 48px;
 }
 
+.admin-home-bgm-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-home-bgm-card .admin-user-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.admin-home-bgm-card .admin-user-actions {
+  margin-left: auto;
+}
+
+.admin-home-bgm-cover {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink, #171226);
+  background: #e9e2ff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.admin-home-bgm-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .admin-home-bgm-card {
+    align-items: flex-start;
+  }
+
+  .admin-home-bgm-card .admin-user-actions {
+    flex-basis: 100%;
+  }
+}
+
 .admin-topbar {
   max-width: 1120px;
   margin: 0 auto;
@@ -436,5 +480,368 @@
 
   .admin-avatar-state {
     display: none;
+  }
+}
+
+/* ---------- 后台页签 ---------- */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--line);
+}
+
+.admin-tab {
+  min-height: 36px;
+  padding: 7px 13px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--line);
+  box-shadow: 2px 2px 0 #000;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-tab:hover {
+  border-color: var(--violet);
+  color: var(--acid);
+}
+
+.admin-tab.is-active {
+  background: var(--acid);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.admin-tab-panel {
+  min-width: 0;
+}
+
+.admin-roster-tools select,
+.song-admin-card select,
+.song-check {
+  font-family: inherit;
+}
+
+.admin-users-tools,
+.admin-feedback-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.admin-users-tools select,
+.admin-feedback-tools select {
+  min-height: 38px;
+  padding: 6px 8px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--line);
+  border-radius: 0;
+  font-size: 12px;
+}
+
+/* ---------- 用户管理 ---------- */
+.admin-users-list,
+.admin-feedback-list,
+.songs-admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-user-card,
+.admin-feedback-card,
+.song-admin-card {
+  padding: 12px 14px;
+  background: rgba(10, 6, 20, 0.78);
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.admin-user-head,
+.admin-feedback-head,
+.song-admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.admin-user-head h3,
+.admin-feedback-head strong,
+.song-admin-head h3 {
+  margin: 0;
+  color: var(--cream);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-id,
+.song-id-badge {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-status-badge,
+.admin-feedback-cat,
+.song-bgm-badge {
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.admin-status-badge.is-online {
+  color: var(--lime);
+}
+
+.admin-status-badge.is-busy {
+  color: var(--orange);
+}
+
+.admin-status-badge.is-offline {
+  color: var(--muted);
+}
+
+.admin-feedback-cat {
+  color: var(--cyan);
+}
+
+.song-bgm-badge {
+  background: var(--acid);
+  color: var(--ink);
+  border-color: var(--acid);
+}
+
+.admin-user-meta,
+.admin-user-stats,
+.song-admin-meta,
+.song-admin-assigned {
+  margin: 0 0 4px;
+  color: var(--silver);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-user-stats {
+  color: var(--muted);
+}
+
+.admin-feedback-head time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.admin-feedback-content {
+  margin: 6px 0 8px;
+  color: var(--cream);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-feedback-replied {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  background: rgba(167, 123, 255, 0.12);
+  border-left: 3px solid var(--violet);
+  color: var(--silver);
+  font-size: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-feedback-card textarea,
+.song-admin-card select,
+.song-admin-card textarea {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 8px 9px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--line);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-feedback-card textarea:focus,
+.song-admin-card select:focus {
+  border-color: var(--violet);
+  outline: none;
+}
+
+.admin-feedback-actions,
+.song-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.song-delete-btn {
+  color: #ff9bc5;
+  border-color: #ff9bc5;
+}
+
+/* ---------- 人机难度 ---------- */
+.admin-bot-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.admin-bot-preset {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  background: rgba(10, 6, 20, 0.78);
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+
+.admin-bot-preset:has(input:checked) {
+  border-color: var(--acid);
+  background: rgba(215, 255, 63, 0.08);
+}
+
+.admin-bot-preset input {
+  margin-top: 4px;
+  accent-color: var(--acid);
+}
+
+.admin-bot-preset span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-bot-preset strong {
+  color: var(--cream);
+  font-size: 14px;
+}
+
+.admin-bot-preset span span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* ---------- 歌曲维护台 ---------- */
+.songs-admin-list {
+  margin-bottom: 40px;
+}
+
+.song-admin-card {
+  padding: 14px 16px;
+}
+
+.song-admin-head h3 {
+  font-size: 16px;
+}
+
+.song-admin-assigned {
+  color: var(--muted);
+}
+
+.song-admin-actions .btn {
+  cursor: pointer;
+}
+
+.song-artists-edit {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.song-artists-edit summary {
+  color: var(--cyan);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.song-artists-edit select {
+  margin-top: 8px;
+  min-height: 96px;
+}
+
+.song-artists-edit .admin-hint {
+  margin: 6px 0;
+}
+
+.song-artists-edit .btn {
+  cursor: pointer;
+}
+
+.song-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--silver);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.song-check input {
+  accent-color: var(--acid);
+}
+
+.admin-form select[multiple] {
+  width: 100%;
+  min-height: 118px;
+  padding: 6px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--line);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-form select[multiple] option {
+  padding: 3px 5px;
+}
+
+.admin-form select[multiple]:focus {
+  border-color: var(--violet);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .admin-tabs {
+    gap: 5px;
+  }
+
+  .admin-tab {
+    flex: 1 1 calc(50% - 5px);
+    padding: 7px 8px;
+  }
+
+  .admin-users-tools,
+  .admin-feedback-tools {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+  }
+
+  .admin-users-tools input {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .admin-feedback-head time {
+    margin-left: 0;
+    flex-basis: 100%;
   }
 }

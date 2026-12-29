@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08040f">
+  <meta name="description" content="UDGLINK 首页音乐维护台：添加并维护首页白色 MP3 播放器的网易云歌曲。">
+  <title>UDGLINK // 首页音乐维护台</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=18">
+  <link rel="stylesheet" href="/admin.css?v=5">
+  <script src="/songs.js?v=3" defer></script>
+</head>
+<body class="admin-page">
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>UDGLINK HOME MUSIC</span><i>✦</i><span>NETEASE CLOUD MUSIC</span><i>✦</i><span>PIXEL MP3</span><i>✦</i><span>HOME BGM</span><i>✦</i>
+      <span>UDGLINK HOME MUSIC</span><i>✦</i><span>NETEASE CLOUD MUSIC</span><i>✦</i><span>PIXEL MP3</span><i>✦</i><span>HOME BGM</span><i>✦</i>
+    </div>
+  </div>
+
+  <header class="topbar admin-topbar">
+    <a class="brand" href="/songs" aria-label="UDGLINK 首页音乐维护台">
+      <span class="brand-mark">UDGLINK</span>
+      <span class="brand-sub"><small>MUSIC DESK / 首页音乐</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="entry-nav-btn" href="/admin.html">主管理台</a>
+      <a class="entry-nav-btn" href="/">返回用户端</a>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <section id="song-login" class="admin-login-wrap" aria-labelledby="song-login-title">
+      <div class="pixel-card admin-login-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_MUSIC_DESK.EXE</span>
+          <span class="win-tag">MUSIC AUTH</span>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <span class="step-badge">首页音乐 / MUSIC DESK</span>
+            <h1 id="song-login-title">首页音乐维护台登录</h1>
+            <p>使用独立歌曲维护账号登录（主管理员也可进入）。这里维护首页白色 MP3 播放器的网易云歌曲，不管理音乐人名册，也不需要绑定音乐人。</p>
+          </div>
+          <form id="song-login-form" class="admin-form" novalidate>
+            <label for="song-username">
+              <span class="field-label"><span>维护账号</span></span>
+              <input id="song-username" name="username" type="text" autocomplete="username" maxlength="64" placeholder="账号" required>
+            </label>
+            <label for="song-password">
+              <span class="field-label"><span>密码</span></span>
+              <input id="song-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="密码" required>
+            </label>
+            <p id="song-login-error" class="form-error" role="alert"></p>
+            <button id="song-login-btn" class="btn btn-primary admin-wide-btn" type="submit">进入首页音乐维护台 →</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="song-console" class="hidden" aria-label="首页音乐维护台">
+      <div class="admin-head admin-heading">
+        <div>
+          <span class="kicker">HOME BGM / 首页音乐</span>
+          <h1>首页音乐维护台</h1>
+          <p class="admin-sub">粘贴网易云歌曲分享文本、链接、短链或歌曲 ID，自动识别歌曲并校验可完整播放（至少 90 秒）。添加后默认启用，首页白色 MP3 播放器会随机播放；最多 20 首。</p>
+        </div>
+        <div class="admin-head-actions">
+          <button id="song-refresh-btn" class="btn btn-ghost" type="button">刷新列表</button>
+          <button id="song-logout-btn" class="btn btn-ghost" type="button">退出维护台</button>
+        </div>
+      </div>
+
+      <div id="song-stats" class="admin-stats" aria-live="polite">正在读取首页音乐…</div>
+
+      <div class="pixel-card admin-import-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">ADD_HOME_BGM.EXE</span>
+          <span class="win-tag">NETEASE</span>
+        </div>
+        <div class="card-body">
+          <form id="song-add-form" class="admin-form" novalidate>
+            <label for="song-add-input">
+              <span class="field-label"><span>网易云歌曲分享文本 / 链接 / 短链 / 歌曲 ID</span><em class="optional">必填</em></span>
+              <textarea id="song-add-input" rows="3" maxlength="1000" placeholder="粘贴歌曲分享文本、music.163.com 歌曲链接、163cn.tv 短链或纯数字歌曲 ID" autocomplete="off" spellcheck="false"></textarea>
+            </label>
+            <p class="admin-hint">歌曲信息从网易云读取；只接受可完整播放且时长不少于 90 秒的歌曲，同一首歌不会重复添加。</p>
+            <p id="song-add-message" class="admin-message" role="status" aria-live="polite"></p>
+            <div class="admin-import-actions">
+              <button id="song-add-btn" class="btn btn-primary" type="submit">识别并添加首页音乐 +</button>
+              <span class="admin-import-note">添加后立即出现在首页 MP3 播放器中</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-roster-head">
+        <div>
+          <span class="kicker">HOME BGM / 已添加歌曲</span>
+          <h2>首页音乐列表</h2>
+        </div>
+        <div class="admin-roster-tools">
+          <label class="sr-only" for="song-search">搜索首页音乐</label>
+          <input id="song-search" type="search" maxlength="60" placeholder="搜索歌名 / 歌手 / 歌曲 ID…" autocomplete="off">
+          <span id="song-count" class="admin-count">—</span>
+        </div>
+      </div>
+      <p id="song-list-message" class="admin-message" role="status" aria-live="polite"></p>
+      <div id="song-list" class="admin-users-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

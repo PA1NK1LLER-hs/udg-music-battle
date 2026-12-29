@@ -8,7 +8,7 @@ const { createPackManager } = require('./packs');
 
 const WS_OPEN = 1;
 
-function createGame({ music = defaultMusic, config = defaultConfig, auth = null, packs = null, onPresence = null } = {}) {
+function createGame({ music = defaultMusic, config = defaultConfig, auth = null, packs = null, library = null, onPresence = null } = {}) {
   const queue = [];
   const rooms = new Map();
   const players = new Map();
@@ -1070,7 +1070,10 @@ function createGame({ music = defaultMusic, config = defaultConfig, auth = null,
     if (!bot) return;
     const question = room.questions[room.currentIndex];
     if (!question) return;
-    const accuracy = Math.max(0, Math.min(1, Number(config.BOT_ACCURACY) || 0));
+    const difficulty = typeof library?.getBotDifficulty === 'function' ? library.getBotDifficulty() : null;
+    const accuracy = difficulty
+      ? difficulty.accuracy
+      : Math.max(0, Math.min(1, Number(config.BOT_ACCURACY) || 0));
     const willCorrect = crypto.randomInt(0, 10000) < Math.round(accuracy * 10000);
     const wrongOptions = question.options.filter((option) => option.id !== question.correctOptionId);
     const optionId = willCorrect
@@ -1078,9 +1081,11 @@ function createGame({ music = defaultMusic, config = defaultConfig, auth = null,
       : wrongOptions[crypto.randomInt(0, Math.max(1, wrongOptions.length))].id;
     const answerMs = Math.max(100, Number(config.ANSWER_MS) || 10000);
     const safeMax = Math.max(50, answerMs - 150);
-    const minDelay = Math.min(Math.max(0, Number(config.BOT_ANSWER_MIN_MS) || 0), safeMax);
+    const rawMin = difficulty ? difficulty.minMs : Number(config.BOT_ANSWER_MIN_MS) || 0;
+    const rawMax = difficulty ? difficulty.maxMs : Number(config.BOT_ANSWER_MAX_MS) || rawMin;
+    const minDelay = Math.min(Math.max(0, rawMin), safeMax);
     const maxDelay = Math.min(
-      Math.max(minDelay, Number(config.BOT_ANSWER_MAX_MS) || minDelay),
+      Math.max(minDelay, rawMax),
       safeMax
     );
     const delay = minDelay + crypto.randomInt(0, Math.max(1, maxDelay - minDelay + 1));
@@ -1118,7 +1123,8 @@ function createGame({ music = defaultMusic, config = defaultConfig, auth = null,
     const question = room.questions[room.currentIndex];
     const answer = room.answers[human.id];
     if (!answer || answer.optionId !== question.correctOptionId) return;
-    const followUp = Math.max(0, Number(config.BOT_FOLLOW_UP_MS) || 1000);
+    const difficulty = typeof library?.getBotDifficulty === 'function' ? library.getBotDifficulty() : null;
+    const followUp = Math.max(0, difficulty ? difficulty.followUpMs : Number(config.BOT_FOLLOW_UP_MS) || 1000);
     const latest = Math.max(Date.now(), room.deadline - 20);
     const target = Math.min(answer.at + followUp, latest);
     plan.followUpScheduled = true;

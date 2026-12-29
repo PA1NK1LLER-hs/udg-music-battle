@@ -123,6 +123,7 @@ let artistRoster = [
     avatar: '', alias: ['Yaka别名'], musicSize: 45, albumSize: 3,
   },
 ];
+let feedbackItems = [];
 
 function jsonResponse(body, { ok = true, status = 200 } = {}) {
   return { ok, status, json: async () => body };
@@ -316,6 +317,49 @@ window.fetch = async (url, options = {}) => {
       },
     });
   }
+  if (target === '/api/bgm') {
+    return jsonResponse({ ok: true, songs: [] });
+  }
+  if (target === '/api/home-bgm') {
+    return jsonResponse({ ok: true, songs: [], startIndex: 0 });
+  }
+  if (target === '/api/feedback/mine' && method === 'GET') {
+    return jsonResponse({ ok: true, feedback: [...feedbackItems] });
+  }
+  if (target === '/api/feedback' && method === 'POST') {
+    const payload = JSON.parse(options.body || '{}');
+    const item = {
+      id: feedbackItems.length + 1,
+      userId: Number(meUser?.id) || 7,
+      nickname: meUser?.nickname || '耳机党',
+      category: payload.category || '问题',
+      content: payload.content || '',
+      adminReply: '',
+      repliedBy: '',
+      repliedAt: null,
+      status: 'pending',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    feedbackItems.unshift(item);
+    return jsonResponse({ ok: true, feedback: item }, { status: 201 });
+  }
+  const feedbackDeleteMatch = target.match(/^\/api\/feedback\/(\d+)$/);
+  if (feedbackDeleteMatch && method === 'DELETE') {
+    feedbackItems = feedbackItems.filter((item) => Number(item.id) !== Number(feedbackDeleteMatch[1]));
+    return jsonResponse({ ok: true, feedback: { id: Number(feedbackDeleteMatch[1]) } });
+  }
+  const artistSongsMatch = target.match(/^\/api\/artists\/(\d+)\/songs$/);
+  if (artistSongsMatch) {
+    return jsonResponse({
+      ok: true,
+      source: 'local',
+      songs: [{ id: '9001', name: '测试歌曲', artistName: 'Taco', album: '测试专辑', duration: 180000 }],
+    });
+  }
+  if (target.startsWith('/api/music/url/')) {
+    return jsonResponse({ ok: true, url: 'https://example.test/music.mp3' });
+  }
   if (target === '/api/share') {
     return jsonResponse(shareResponse);
   }
@@ -461,8 +505,10 @@ window.eval(appSource);
   assert(!document.querySelector('.hero'), 'large hero headline and art are removed');
   assert(!document.querySelector('.hero-art'), 'hero image is removed');
   const navLabels = Array.from(document.querySelectorAll('.entry-nav-btn')).map((btn) => btn.textContent.trim());
-  assert(navLabels.join('|') === '排行榜|音乐人名册|好友|个人资料', 'entry page has four compact nav items');
-  assert(!document.getElementById('profile-btn').classList.contains('hidden'), 'profile nav item stays visible when logged out');
+  assert(navLabels.join('|') === '排行榜|音乐人名册|好友|问题反馈', 'entry page has four compact nav items');
+  assert(!document.getElementById('feedback-btn').classList.contains('hidden'), 'feedback nav item stays visible when logged out');
+  assert(document.getElementById('bgm-player') && !document.getElementById('bgm-player').classList.contains('hidden'), 'empty BGM list keeps the home music player visible as a placeholder');
+  assert(document.getElementById('bgm-player').classList.contains('is-empty'), 'empty BGM list shows the placeholder state');
   assert(document.getElementById('start-btn').disabled, 'start button disabled before captcha');
   assert(!document.getElementById('profile-form').classList.contains('hidden'), 'logged-out entry shows auth form');
   assert(document.getElementById('logged-panel').classList.contains('hidden'), 'logged-out entry hides account panel');
@@ -473,9 +519,9 @@ window.eval(appSource);
   assert(!document.getElementById('login-hint').classList.contains('hidden'), 'login hint visible by default');
   assert(document.getElementById('register-hint').classList.contains('hidden'), 'register hint hidden by default');
   assert(document.getElementById('start-btn-label').textContent === '登录', 'submit button starts as login');
-  document.getElementById('profile-btn').click();
-  assert(document.getElementById('screen-profile').classList.contains('hidden'), 'logged-out profile nav does not open the profile page');
-  assert(document.getElementById('toast').textContent.includes('请先登录'), 'logged-out profile nav prompts login');
+  document.getElementById('feedback-btn').click();
+  assert(document.getElementById('screen-feedback').classList.contains('hidden'), 'logged-out feedback nav does not open the feedback page');
+  assert(document.getElementById('toast').textContent.includes('请先登录'), 'logged-out feedback nav prompts login');
 
   console.log('captcha verification');
   altcha.dispatchEvent(new window.CustomEvent('verified', { detail: { payload: 'mock-altcha-payload' } }));
@@ -1030,7 +1076,7 @@ window.eval(appSource);
 
   console.log('standalone profile page + deferred editor');
   document.getElementById('edit-nickname').blur();
-  document.getElementById('profile-btn').click();
+  document.getElementById('edit-profile-btn').click();
   await tick(25);
   assert(window.location.pathname === '/profile', 'profile nav opens /profile route');
   assert(!document.getElementById('screen-profile').classList.contains('hidden'), 'profile is a standalone screen');
@@ -1068,11 +1114,37 @@ window.eval(appSource);
   await tick(15);
   assert(window.location.pathname === '/' && document.body.dataset.screen === 'entry', 'profile back button returns to home');
 
-  console.log('artists modal + browse only');
+  console.log('feedback page + submit/list/delete');
+  document.getElementById('feedback-btn').click();
+  await tick(25);
+  assert(window.location.pathname === '/feedback', 'feedback nav opens /feedback route');
+  assert(!document.getElementById('screen-feedback').classList.contains('hidden'), 'feedback is a standalone screen');
+  assert(document.querySelector('.feedback-wechat-note')?.textContent.includes('PA1NK1LLER-'), 'feedback page shows the WeChat feedback hint');
+  const feedbackContent = document.getElementById('feedback-content');
+  feedbackContent.value = '这是一条测试反馈内容';
+  feedbackContent.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert(document.getElementById('feedback-count').textContent === '10 / 1000', 'feedback character counter updates');
+  document.getElementById('feedback-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await tick(25);
+  assert(feedbackItems.length === 1 && feedbackItems[0].category === '问题', 'feedback form posts to /api/feedback');
+  assert(feedbackItems[0].content === '这是一条测试反馈内容', 'feedback content is submitted');
+  assert(document.getElementById('feedback-list').textContent.includes('这是一条测试反馈内容'), 'submitted feedback appears in the list');
+  assert(document.getElementById('feedback-list').textContent.includes('待处理'), 'new feedback shows pending status');
+  assert(document.getElementById('feedback-summary').textContent.includes('共 1 条'), 'feedback summary shows total');
+  document.querySelector('.feedback-delete-btn').click();
+  await tick(25);
+  assert(feedbackItems.length === 0, 'delete removes the feedback');
+  assert(document.getElementById('feedback-list').textContent.includes('还没有提交过反馈'), 'empty feedback state returns after delete');
+  document.getElementById('feedback-back-btn').click();
+  await tick(15);
+  assert(window.location.pathname === '/' && document.body.dataset.screen === 'entry', 'feedback back button returns to home');
+
+  console.log('artists page + browse only');
   document.getElementById('artists-btn').click();
   await tick(20);
-  assert(!document.getElementById('artists-modal').classList.contains('hidden'), 'artists modal opens');
-  assert(document.getElementById('artists-modal').classList.contains('artists-modal'), 'artists modal uses large-page layout');
+  assert(window.location.pathname === '/artists', 'artists nav opens /artists route');
+  assert(!document.getElementById('screen-artists').classList.contains('hidden'), 'artists page opens as a standalone screen');
+  assert(document.getElementById('screen-artists').classList.contains('artists-screen'), 'artists screen uses the roster page layout');
   const mobileArtistGrid = styleSource.match(/@media \(max-width: 640px\)\s*\{[\s\S]*?\.artists-list\s*\{([^}]*)\}/);
   assert(
     mobileArtistGrid && /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(mobileArtistGrid[1]),
@@ -1081,7 +1153,7 @@ window.eval(appSource);
   assert(document.getElementById('artists-list').textContent.includes('Taco'), 'artists list renders roster');
   assert(!document.getElementById('artist-submit-form'), 'artists modal has no submission form');
   assert(!document.getElementById('artist-name'), 'artists modal has no submission input');
-  assert(document.querySelector('#artists-modal .modal-desc')?.textContent.includes('名册由管理员通过网易云分享链接维护'), 'artists modal explains admin-maintained roster');
+  assert(document.querySelector('#screen-artists .modal-desc')?.textContent.includes('名册由管理员通过网易云分享链接维护'), 'artists page explains admin-maintained roster');
   assert(!document.querySelector('.artists-contact'), 'artists modal has no contact note');
   const rosterAvatar = document.querySelector('#artists-list .artist-avatar img');
   assert(rosterAvatar && rosterAvatar.getAttribute('src') === 'https://example.test/taco.jpg', 'artists list renders artist avatar');
@@ -1099,6 +1171,15 @@ window.eval(appSource);
   assert(tacoLink && tacoLink.getAttribute('href') === 'https://music.163.com/#/artist?id=35169519', 'artist card links to the NetEase artist page');
   assert(tacoLink && tacoLink.getAttribute('target') === '_blank' && tacoLink.getAttribute('rel') === 'noopener noreferrer', 'artist page opens safely in a new tab');
   assert(!document.querySelector('#artists-list .artist-link button, #artists-list .artist-remove'), 'user roster has no remove control');
+  const songsBtn = tacoCard.querySelector('.artist-songs-btn');
+  assert(songsBtn && songsBtn.textContent === '查看歌曲', 'artist card offers a song list toggle');
+  songsBtn.click();
+  await tick(20);
+  const artistSongs = tacoCard.querySelector('.artist-songs');
+  assert(artistSongs && !artistSongs.classList.contains('hidden'), 'artist songs expand on click');
+  assert(artistSongs.textContent.includes('测试歌曲') && artistSongs.textContent.includes('本站曲库已收录 1 首'), 'artist songs show the local library songs');
+  songsBtn.click();
+  assert(artistSongs.classList.contains('hidden'), 'artist songs collapse on second click');
   assert(!document.querySelector('.site-footer')?.textContent.includes('PA1NK1LLER'), 'footer has no contact text');
   const artistSearch = document.getElementById('artists-search');
   artistSearch.value = 'Yak';
@@ -1115,7 +1196,8 @@ window.eval(appSource);
   artistSearch.dispatchEvent(new window.Event('input', { bubbles: true }));
   assert(!requests.some((r) => r.url === '/api/artists' && String(r.options.method || 'GET').toUpperCase() === 'POST'), 'artist browsing does not call POST /api/artists');
   document.getElementById('artists-close-btn').click();
-  assert(document.getElementById('artists-modal').classList.contains('hidden'), 'artists modal closes');
+  await tick(10);
+  assert(document.getElementById('screen-artists').classList.contains('hidden') && window.location.pathname === '/', 'artists page closes back to home');
 
   console.log('share modal + poster');
   document.getElementById('result-share-btn').click();
@@ -1146,9 +1228,11 @@ window.eval(appSource);
   assert(document.getElementById('start-btn-label').textContent === '登录', 'logout resets submit label to login');
   document.getElementById('artists-btn').click();
   await tick(20);
+  assert(window.location.pathname === '/artists', 'logged-out user can open the artists page');
   assert(document.getElementById('artists-list').textContent.includes('Taco'), 'logged-out user can still browse artists');
   assert(!document.getElementById('artist-submit-form'), 'logged-out user sees no artist submission form');
   document.getElementById('artists-close-btn').click();
+  await tick(10);
   nickname.value = '耳机党';
   password.value = 'wrong-pass';
   age.value = '';

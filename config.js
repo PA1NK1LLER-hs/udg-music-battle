@@ -96,6 +96,11 @@ const config = {
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'admin123',
   ADMIN_COOKIE_NAME: 'udg_admin',
   ADMIN_COOKIE_SECONDS: intEnv('ADMIN_COOKIE_SECONDS', 8 * 60 * 60),
+  // 歌曲维护台独立账号：未配置时关闭该入口，只允许主管理员使用。
+  SONG_ADMIN_USERNAME: process.env.SONG_ADMIN_USERNAME || '',
+  SONG_ADMIN_PASSWORD: process.env.SONG_ADMIN_PASSWORD || '',
+  SONG_ADMIN_COOKIE_NAME: 'udg_song_admin',
+  SONG_ADMIN_COOKIE_SECONDS: intEnv('SONG_ADMIN_COOKIE_SECONDS', 8 * 60 * 60),
   // 历史种子缺少头像等资料时，启动后后台补齐
   ARTIST_METADATA_BACKFILL: boolEnv('ARTIST_METADATA_BACKFILL', true),
 

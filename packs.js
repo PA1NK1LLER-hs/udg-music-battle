@@ -7,7 +7,7 @@ const { buildQuestionPack, shuffle } = require('./questions');
  * 题包管理器：后台预生成，匹配时立即取用。
  * 洗牌袋保证名册中的歌手在连续多局中均匀出现，不会连续重复。
  */
-function createPackManager({ music, config = defaultConfig, logger = console } = {}) {
+function createPackManager({ music, library = null, config = defaultConfig, logger = console } = {}) {
   if (!music || typeof music.getArtistCatalog !== 'function') {
     throw new Error('createPackManager 需要 music.getArtistCatalog');
   }
@@ -54,13 +54,19 @@ function createPackManager({ music, config = defaultConfig, logger = console } =
     if (generating) return generating;
     generating = (async () => {
       const rawCatalog = await music.getArtistCatalog();
+      // 后台给某位音乐人指定过本地曲库时，该歌手只从指定歌曲中出题；未指定的仍用网易云热歌。
+      const localByArtist = library && typeof library.getLocalArtistSongMap === 'function'
+        ? library.getLocalArtistSongMap()
+        : null;
       // 跳过最近被探测/播放判定为不可用的歌曲；若某歌手全部歌曲都坏了，则暂时不参与本包。
       const catalog = rawCatalog
         .map((entry) => {
+          const localSongs = localByArtist ? localByArtist.get(String(entry.artist.neteaseId || '')) : null;
+          const baseSongs = localSongs && localSongs.length ? localSongs : entry.songs;
           const songs =
             typeof music.isSongBad === 'function'
-              ? entry.songs.filter((song) => !music.isSongBad(song.id))
-              : entry.songs;
+              ? baseSongs.filter((song) => !music.isSongBad(song.id))
+              : baseSongs;
           return songs.length ? { ...entry, songs } : null;
         })
         .filter(Boolean);

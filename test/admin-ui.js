@@ -16,6 +16,29 @@ const { document } = window;
 const requests = [];
 let roster = [{ id: 1, name: 'Taco', neteaseId: '35169519', source: 'seed', avatar: 'https://example.test/taco.jpg' }];
 let loggedIn = false;
+let feedbackItems = [{
+  id: 3,
+  userId: 7,
+  nickname: '耳机党',
+  category: '建议',
+  content: '希望背景音乐可以切换下一首。',
+  adminReply: '',
+  repliedBy: '',
+  repliedAt: null,
+  status: 'pending',
+  createdAt: Date.now(),
+  updatedAt: Date.now(),
+}];
+let botView = {
+  key: 'normal',
+  saved: false,
+  presets: [
+    { key: 'easy', label: '简单', accuracy: 0.45, minMs: 3500, maxMs: 9000, followUpMs: 1400 },
+    { key: 'normal', label: '普通', accuracy: 0.65, minMs: 2500, maxMs: 7500, followUpMs: 1000 },
+    { key: 'hard', label: '困难', accuracy: 0.85, minMs: 1300, maxMs: 5200, followUpMs: 650 },
+  ],
+};
+let homeBgm = [];
 const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function json(body, status = 200) {
@@ -64,6 +87,70 @@ window.fetch = async (url, options = {}) => {
     roster = roster.filter((artist) => artist.id !== id);
     return json({ ok: true, artist: removed });
   }
+  if (target.startsWith('/api/admin/users') && method === 'GET') {
+    const users = [{
+      id: 7,
+      nickname: '耳机党',
+      age: 21,
+      gender: '女',
+      region: '浙江',
+      wechat: 'wx_1',
+      gamesPlayed: 3,
+      wins: 2,
+      presence: { online: true, busy: false },
+      status: 'online',
+    }];
+    return json({ ok: true, users, total: users.length });
+  }
+  if (target.startsWith('/api/admin/feedback') && method === 'GET') {
+    return json({ ok: true, feedback: feedbackItems, stats: { pending: feedbackItems.filter((item) => item.status === 'pending').length, replied: feedbackItems.filter((item) => item.status === 'replied').length, total: feedbackItems.length } });
+  }
+  const replyMatch = target.match(/^\/api\/admin\/feedback\/(\d+)\/reply$/);
+  if (replyMatch && method === 'POST') {
+    const item = feedbackItems.find((entry) => entry.id === Number(replyMatch[1]));
+    if (!item) return json({ ok: false, error: '反馈不存在' }, 404);
+    item.adminReply = body?.reply || '';
+    item.status = 'replied';
+    item.repliedBy = 'admin';
+    item.repliedAt = Date.now();
+    return json({ ok: true, feedback: item });
+  }
+  if (target === '/api/admin/settings/bot' && method === 'GET') {
+    return json({ ok: true, ...botView });
+  }
+  if (target === '/api/admin/settings/bot' && method === 'PUT') {
+    botView = { ...botView, key: body?.key || 'normal', saved: true };
+    return json({ ok: true, ...botView });
+  }
+  if (target === '/api/admin/home-bgm' && method === 'GET') {
+    return json({ ok: true, songs: homeBgm });
+  }
+  if (target === '/api/admin/home-bgm' && method === 'POST') {
+    const song = {
+      id: 1,
+      neteaseId: '889900',
+      name: '首页测试歌曲',
+      artistName: '测试歌手',
+      album: '测试专辑',
+      cover: 'https://example.test/home-cover.jpg',
+      duration: 185000,
+      enabled: true,
+    };
+    homeBgm = [...homeBgm, song];
+    return json({ ok: true, song, songs: homeBgm }, 201);
+  }
+  const homeBgmMatch = target.match(/^\/api\/admin\/home-bgm\/(\d+)$/);
+  if (homeBgmMatch && method === 'PATCH') {
+    const item = homeBgm.find((song) => song.id === Number(homeBgmMatch[1]));
+    if (!item) return json({ ok: false, error: '首页音乐不存在' }, 404);
+    item.enabled = Boolean(body?.enabled);
+    return json({ ok: true, song: item, songs: homeBgm });
+  }
+  if (homeBgmMatch && method === 'DELETE') {
+    const item = homeBgm.find((song) => song.id === Number(homeBgmMatch[1]));
+    homeBgm = homeBgm.filter((song) => song.id !== Number(homeBgmMatch[1]));
+    return json({ ok: true, song: item, songs: homeBgm });
+  }
   return json({ ok: false, error: 'unexpected request' }, 404);
 };
 window.confirm = () => true;
@@ -101,6 +188,61 @@ async function run() {
   await tick(50);
   assert(document.getElementById('admin-import-message').textContent.includes('已从名册移除：菲尼克斯'), 'admin delete shows success message');
   assert(!document.getElementById('admin-artists-list').textContent.includes('菲尼克斯'), 'admin list refreshes after delete');
+
+  console.log('admin tabs: users / feedback / bot settings');
+  document.querySelector('.admin-tab[data-tab="users"]').click();
+  await tick(40);
+  assert(!document.getElementById('admin-tab-users').classList.contains('hidden'), 'users tab opens');
+  assert(document.getElementById('admin-users-list').textContent.includes('耳机党'), 'users tab lists users');
+  assert(document.getElementById('admin-users-list').textContent.includes('在线'), 'users tab shows presence');
+  assert(!document.getElementById('admin-users-list').textContent.includes('password'), 'users tab does not show password fields');
+
+  document.querySelector('.admin-tab[data-tab="feedback"]').click();
+  await tick(40);
+  assert(!document.getElementById('admin-tab-feedback').classList.contains('hidden'), 'feedback tab opens');
+  assert(document.getElementById('admin-feedback-list').textContent.includes('希望背景音乐可以切换下一首'), 'feedback tab lists user feedback');
+  const replyArea = document.querySelector('#admin-feedback-list textarea');
+  replyArea.value = '已收到，会加入下一版。';
+  document.querySelector('#admin-feedback-list .btn-primary').click();
+  await tick(50);
+  assert(feedbackItems[0].status === 'replied' && feedbackItems[0].adminReply === '已收到，会加入下一版。', 'feedback reply posts admin reply');
+  assert(document.getElementById('admin-feedback-list').textContent.includes('已回复'), 'feedback list refreshes after reply');
+
+  document.querySelector('.admin-tab[data-tab="settings"]').click();
+  await tick(40);
+  assert(!document.getElementById('admin-tab-settings').classList.contains('hidden'), 'bot settings tab opens');
+  assert(document.querySelectorAll('#admin-bot-presets input[type="radio"]').length === 3, 'bot settings shows three presets');
+  const hardRadio = document.querySelector('#admin-bot-presets input[value="hard"]');
+  hardRadio.checked = true;
+  document.getElementById('admin-bot-save-btn').click();
+  await tick(50);
+  assert(botView.key === 'hard', 'bot settings save sends selected difficulty');
+  assert(document.getElementById('admin-bot-message').textContent.includes('已保存人机难度：困难'), 'bot settings shows save confirmation');
+
+  console.log('admin home bgm tab');
+  document.querySelector('.admin-tab[data-tab="home-bgm"]').click();
+  await tick(40);
+  assert(!document.getElementById('admin-tab-home-bgm').classList.contains('hidden'), 'home BGM tab opens');
+  assert(document.getElementById('admin-home-bgm-stats').textContent.includes('共 0 首'), 'home BGM empty stats render');
+  document.getElementById('admin-home-bgm-input').value = '分享歌曲《首页测试歌曲》 https://163cn.tv/homebgm (@网易云音乐)';
+  document.getElementById('admin-home-bgm-add-btn').click();
+  await tick(50);
+  assert(homeBgm.length === 1 && homeBgm[0].name === '首页测试歌曲', 'home BGM add sends pasted input and stores song');
+  assert(document.getElementById('admin-home-bgm-list').textContent.includes('首页测试歌曲'), 'home BGM list renders added song');
+  assert(document.getElementById('admin-home-bgm-list').textContent.includes('已启用'), 'home BGM list shows enabled state');
+  const homeToggle = document.querySelector('#admin-home-bgm-list button[data-action="toggle-home-bgm"]');
+  homeToggle.click();
+  await tick(50);
+  assert(homeBgm[0].enabled === false, 'home BGM toggle disables song');
+  assert(document.getElementById('admin-home-bgm-list').textContent.includes('已停用'), 'home BGM list shows disabled state');
+  document.querySelector('#admin-home-bgm-list button[data-action="delete-home-bgm"]').click();
+  await tick(50);
+  assert(homeBgm.length === 0, 'home BGM delete removes song');
+  assert(document.getElementById('admin-home-bgm-list').textContent.includes('还没有首页音乐'), 'home BGM empty state returns');
+
+  document.querySelector('.admin-tab[data-tab="roster"]').click();
+  await tick(20);
+  assert(!document.getElementById('admin-tab-roster').classList.contains('hidden'), 'roster tab returns');
 
   document.getElementById('admin-logout-btn').click();
   await tick(30);

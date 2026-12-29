@@ -108,7 +108,8 @@ function isEligibleSong(raw) {
   const name = typeof raw.name === 'string' ? raw.name.trim() : '';
   if (name.length < 2 || name.length > 60) return false;
   if (BLOCKED_TITLE_PATTERN.test(name)) return false;
-  if (Number(raw.duration) > 0 && Number(raw.duration) < 45 * 1000) return false;
+  const rawDuration = Number(raw.duration ?? raw.dt) || 0;
+  if (rawDuration > 0 && rawDuration < 45 * 1000) return false;
   return true;
 }
 
@@ -118,7 +119,8 @@ function normalizeSong(raw) {
     id: String(raw.id),
     name: String(raw.name).trim(),
     artistName: String(raw.ar?.[0]?.name || '').trim(),
-    duration: Number(raw.duration) || 0,
+    // 网易云 /song/detail 实际返回 dt（毫秒），部分测试/其他接口使用 duration。
+    duration: Number(raw.duration ?? raw.dt) || 0,
     album: String(raw.al?.name || '').trim(),
     cover: coverRaw ? coverRaw.replace(/^http:\/\//i, 'https://') : '',
   };
@@ -411,6 +413,35 @@ async function getPlayableSongUrl(songId, { force = false } = {}) {
   return url;
 }
 
+// 首页 BGM 必须完整播放：额外要求音频探测确认至少 90 秒，避免把试听片段当作整首歌。
+const HOME_BGM_MIN_DURATION_SECONDS = 90;
+
+async function getPlayableBgmUrl(songId, { force = false } = {}) {
+  const key = String(songId);
+  const url = await getSongUrl(key, { force });
+  if (!config.AUDIO_PROBE_ENABLED) return url;
+  const result = await audioProbe.checkUrl(url, { force, minDurationSeconds: HOME_BGM_MIN_DURATION_SECONDS });
+  if (!result.ok) {
+    state.urlCache.delete(key);
+    throw new MusicError(
+      `歌曲 ${key} 不满足首页音乐播放要求（${result.reason}）`,
+      result.reason === 'duration_too_short' ? 'BGM_DURATION_TOO_SHORT' : 'AUDIO_PROBE_FAILED'
+    );
+  }
+  return url;
+}
+
+async function getSongDetail(songId) {
+  const id = String(songId || '').trim();
+  if (!/^\d{1,20}$/.test(id) || id === '0') {
+    throw new MusicError('歌曲 ID 不合法', 'SONG_ID_INVALID');
+  }
+  const body = await requestJson('/song/detail', { ids: id });
+  const raw = Array.isArray(body.songs) ? body.songs[0] : null;
+  if (!raw) throw new MusicError('网易云未找到这首歌', 'SONG_NOT_FOUND');
+  return normalizeSong(raw);
+}
+
 function markSongBad(songId, ttlMs = config.AUDIO_PROBE_NEGATIVE_TTL_MS) {
   const key = String(songId);
   const ttl = Math.max(1000, Number(ttlMs) || 60000);
@@ -442,6 +473,8 @@ module.exports = {
   getArtistCatalog,
   getSongUrl,
   getPlayableSongUrl,
+  getPlayableBgmUrl,
+  getSongDetail,
   audioProbe,
   markSongBad,
   isSongBad,

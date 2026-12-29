@@ -7,9 +7,9 @@
   <meta name="description" content="UDGLINK 双人实时听歌抢答：10 首歌，每题 10 秒，先答对得分更高。">
   <title>UDGLINK</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=22">
   <script src="/vendor/altcha.min.js?v=6" defer></script>
-  <script src="/app.js?v=18" defer></script>
+  <script src="/app.js?v=24" defer></script>
 </head>
 <body>
   <div class="ticker" aria-hidden="true">
@@ -39,13 +39,48 @@
         <button id="leaderboard-btn" class="entry-nav-btn" type="button">排行榜</button>
         <button id="artists-btn" class="entry-nav-btn" type="button">音乐人名册</button>
         <button id="friends-btn" class="entry-nav-btn" type="button">好友</button>
-        <button id="profile-btn" class="entry-nav-btn" type="button">个人资料</button>
+        <button id="feedback-btn" class="entry-nav-btn" type="button">问题反馈</button>
       </nav>
 
-      <div class="hero-rules" aria-label="对局规则">
-        <div class="rule-chip"><strong>10</strong><span>题一局</span></div>
-        <div class="rule-chip"><strong>10s</strong><span>每题限时</span></div>
-        <div class="rule-chip"><strong>+10</strong><span>先答对得分</span></div>
+      <div id="bgm-player" class="pixel-mp3 is-empty" role="region" aria-label="首页背景音乐">
+        <i class="pxp-rivet r1" aria-hidden="true"></i>
+        <i class="pxp-rivet r2" aria-hidden="true"></i>
+        <i class="pxp-rivet r3" aria-hidden="true"></i>
+        <i class="pxp-rivet r4" aria-hidden="true"></i>
+        <div class="pxp-top">
+          <span class="pxp-brand"><span class="pxp-brand-note" aria-hidden="true">♪</span>UDGLINK·MP3</span>
+          <span class="pxp-hearts" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="pxp-screen">
+          <div class="pxp-screen-row">
+            <span id="bgm-index" class="pxp-index">--</span>
+            <div class="pxp-title-wrap"><strong id="bgm-title" class="pxp-title">暂无首页音乐</strong></div>
+            <span id="bgm-state" class="pxp-state">EMPTY</span>
+          </div>
+          <div id="bgm-progress" class="pxp-progress" role="progressbar" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击跳转进度"></div>
+          <div class="pxp-times"><span id="bgm-current">00:00</span><span id="bgm-total">00:00</span></div>
+        </div>
+        <div class="pxp-deck">
+          <button id="bgm-prev-btn" class="pxp-btn" type="button" aria-label="上一首">◀◀</button>
+          <button id="bgm-toggle-btn" class="pxp-btn pxp-play" type="button" aria-label="播放首页背景音乐" aria-pressed="false">▶</button>
+          <button id="bgm-next-btn" class="pxp-btn" type="button" aria-label="下一首">▶▶</button>
+          <div class="pxp-volgroup">
+            <span class="pxp-lab">VOL</span>
+            <div id="bgm-volume" class="pxp-vol" role="slider" aria-label="首页音乐音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="6" tabindex="0"></div>
+            <span id="bgm-volume-num" class="pxp-lab pxp-volnum">06</span>
+          </div>
+          <button id="bgm-list-btn" class="pxp-btn pxp-list-btn" type="button" aria-label="打开首页音乐列表" aria-haspopup="dialog" aria-expanded="false" aria-controls="bgm-popover">☰</button>
+          <button id="bgm-sfx-btn" class="pxp-btn pxp-sfx-btn" type="button" aria-pressed="true" aria-label="音效开关">SFX</button>
+        </div>
+        <p id="bgm-status" class="pxp-status-text" aria-live="polite">暂无首页音乐 · 到歌曲维护台添加</p>
+        <div id="bgm-popover" class="bgm-popover hidden" role="dialog" aria-label="首页音乐列表">
+          <div class="bgm-popover-head">
+            <strong>首页音乐</strong>
+            <button id="bgm-popover-close" class="bgm-popover-close" type="button" aria-label="关闭首页音乐列表">×</button>
+          </div>
+          <ol id="bgm-playlist" class="bgm-playlist"></ol>
+          <p class="bgm-popover-note">网易云音乐 · 完整播放</p>
+        </div>
       </div>
 
       <div class="entry-card pixel-card">
@@ -55,12 +90,6 @@
           <span class="win-tag">v3.0</span>
         </div>
         <div class="card-body">
-          <div class="card-head">
-            <span class="step-badge">入场 / ENTER</span>
-            <h2>先过这一关</h2>
-            <p>完成人机校验，选择登录或注册进入。登录只需昵称和密码，注册后立即登录。</p>
-          </div>
-
           <div class="region-line">
             <span class="region-label">IP 属地</span>
             <strong id="region-value" class="region-value">检测中…</strong>
@@ -69,7 +98,7 @@
 
           <div class="altcha-box">
             <div class="field-label"><span>人机校验</span><small>HUMAN CHECK</small></div>
-            <altcha-widget id="altcha" challenge="/api/altcha/challenge" auto="off" language="zh-cn" theme="cyberpunk"></altcha-widget>
+            <altcha-widget id="altcha" challenge="/api/altcha/challenge" auto="off" language="zh-cn" theme="light"></altcha-widget>
             <p id="verify-status" class="verify-status" role="status">正在准备校验…</p>
           </div>
 
@@ -132,14 +161,17 @@
             </div>
             <div class="logged-actions">
               <button id="match-btn" class="btn btn-primary" type="button" disabled>开始匹配 <span class="btn-arrow" aria-hidden="true">→</span></button>
-              <button id="edit-profile-btn" class="btn btn-ghost" type="button">个人中心</button>
-              <button id="logout-btn" class="btn btn-ghost" type="button">退出登录</button>
+              <div class="logged-actions-secondary">
+                <button id="edit-profile-btn" class="btn btn-ghost" type="button">个人资料</button>
+                <button id="logout-btn" class="btn btn-ghost" type="button">退出登录</button>
+              </div>
             </div>
           </div>
 
           <p class="card-footnote" aria-hidden="true">LOGIN / REGISTER · JUST PRESS PLAY</p>
         </div>
       </div>
+
     </section>
 
     <section id="screen-queue" class="screen queue-screen hidden" aria-live="polite">
@@ -516,6 +548,86 @@
       </div>
     </section>
 
+    <section id="screen-artists" class="screen artists-screen hidden" aria-labelledby="artists-title">
+      <div class="social-topline">
+        <button id="artists-close-btn" class="social-back-btn" type="button">← 首页</button>
+        <span class="social-topline-title">ARTIST ROSTER</span>
+        <span class="social-topline-spacer" aria-hidden="true"></span>
+      </div>
+      <div class="social-card pixel-card artists-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_ARTISTS.EXE</span>
+          <span class="win-tag">ROSTER</span>
+        </div>
+        <div class="modal-body artists-body">
+          <div class="artists-head">
+            <div>
+              <span class="kicker">音乐人名册 / ARTISTS</span>
+              <h2 id="artists-title">谁在这个频段？</h2>
+              <p class="modal-desc">题目曲库来自名册内的网易云音乐人；名册由管理员通过网易云分享链接维护。点开音乐人可查看其曲库歌曲。</p>
+            </div>
+          </div>
+          <div class="artists-stats" id="artists-stats">正在读取名册…</div>
+          <div class="artists-toolbar">
+            <label class="artists-search" for="artists-search">
+              <span class="sr-only">筛选音乐人</span>
+              <input id="artists-search" type="search" maxlength="60" placeholder="搜索名字 / ID / 别名…" autocomplete="off">
+            </label>
+          </div>
+          <div id="artists-list" class="artists-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-feedback" class="screen social-screen hidden" aria-labelledby="feedback-title">
+      <div class="social-topline">
+        <button id="feedback-back-btn" class="social-back-btn" type="button">← 首页</button>
+        <span class="social-topline-title">FEEDBACK CHANNEL</span>
+        <span class="social-topline-spacer" aria-hidden="true"></span>
+      </div>
+      <div class="social-card pixel-card feedback-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_FEEDBACK.EXE</span>
+          <span class="win-tag">OPEN CHANNEL</span>
+        </div>
+        <div class="social-body feedback-body">
+          <div class="feedback-head">
+            <span class="kicker">问题反馈 / FEEDBACK</span>
+            <h2 id="feedback-title">告诉我们哪里不对。</h2>
+            <p class="social-muted">登录后可以提交问题、建议或音乐人相关反馈，管理员回复会显示在这里。每人每分钟最多提交 3 条。</p>
+            <p class="feedback-wechat-note">除了在这里反馈，也可以加微信 <strong>PA1NK1LLER-</strong> 直接反馈。</p>
+          </div>
+          <form id="feedback-form" class="feedback-form" novalidate>
+            <label for="feedback-category">
+              <span class="field-label"><span>反馈类型</span><em>必选</em></span>
+              <select id="feedback-category" name="category">
+                <option value="问题">问题</option>
+                <option value="建议">建议</option>
+                <option value="音乐人">音乐人</option>
+              </select>
+            </label>
+            <label for="feedback-content">
+              <span class="field-label"><span>反馈内容</span><em>5–1000 字</em></span>
+              <textarea id="feedback-content" name="content" rows="5" maxlength="1000" placeholder="请描述遇到的问题、建议或想反馈的音乐人…"></textarea>
+            </label>
+            <div class="feedback-form-foot">
+              <span id="feedback-count" class="feedback-count">0 / 1000</span>
+              <button id="feedback-submit-btn" class="btn btn-primary" type="submit">提交反馈</button>
+            </div>
+            <p id="feedback-error" class="form-error" role="alert"></p>
+          </form>
+          <div class="social-section">
+            <div class="social-section-head"><h3>我的反馈</h3><span id="feedback-summary">—</span></div>
+            <div id="feedback-list" class="feedback-list" aria-live="polite">
+              <p class="social-muted">正在读取…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="site-footer">
       <span class="footer-brand">UDGLINK // FREQUENCY DUEL</span>
       <button id="share-btn" class="share-btn" type="button">分享 <span aria-hidden="true">↗</span></button>
@@ -538,34 +650,6 @@
         <div class="modal-actions">
           <button id="leaderboard-close-btn" class="btn btn-ghost" type="button">关闭</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="artists-modal" class="modal artists-modal hidden" role="dialog" aria-modal="true" aria-labelledby="artists-title">
-    <div class="modal-card pixel-card artists-card">
-      <div class="window-bar" aria-hidden="true">
-        <span class="win-dots"><i></i><i></i><i></i></span>
-        <span class="win-title">UDGLINK_ARTISTS.EXE</span>
-        <span class="win-tag">ROSTER</span>
-      </div>
-      <div class="modal-body artists-body">
-        <div class="artists-head">
-          <div>
-            <span class="kicker">音乐人名册 / ARTISTS</span>
-            <h2 id="artists-title">谁在这个频段？</h2>
-            <p class="modal-desc">题目曲库来自名册内的网易云音乐人；名册由管理员通过网易云分享链接维护。</p>
-          </div>
-          <button id="artists-close-btn" class="btn btn-ghost" type="button">返回</button>
-        </div>
-        <div class="artists-stats" id="artists-stats">正在读取名册…</div>
-        <div class="artists-toolbar">
-          <label class="artists-search" for="artists-search">
-            <span class="sr-only">筛选音乐人</span>
-            <input id="artists-search" type="search" maxlength="60" placeholder="搜索名字 / ID / 别名…" autocomplete="off">
-          </label>
-        </div>
-        <div id="artists-list" class="artists-list" aria-live="polite"></div>
       </div>
     </div>
   </div>

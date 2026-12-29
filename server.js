@@ -9,11 +9,13 @@ const QRCode = require('qrcode');
 const altchaV1 = require('altcha-lib/v1');
 const config = require('./config');
 const music = require('./music');
+const { MusicError } = require('./music');
 const { createGame } = require('./game');
 const { createAuth, AuthError, getClientIp } = require('./auth');
 const { createArtistStore, ArtistError } = require('./artists');
 const { ArtistLinkError } = require('./artist-link');
 const { createPackManager } = require('./packs');
+const { createLibrary, LibraryError } = require('./library');
 
 const app = express();
 app.disable('x-powered-by');
@@ -29,8 +31,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 const auth = createAuth({ config });
 const artists = createArtistStore({ db: auth._db, config, music, logger: console });
 music.setArtistPoolProvider(() => artists.getPool());
-const packs = createPackManager({ music, config });
-const game = createGame({ config, auth, packs, onPresence: broadcastPresence });
+const library = createLibrary({ db: auth._db, artists, music, config, logger: console });
+const packs = createPackManager({ music, library, config });
+const game = createGame({ config, auth, packs, library, onPresence: broadcastPresence });
 
 app.get('/vendor/altcha.min.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'node_modules/altcha/dist/main/altcha.i18n.min.js'));
@@ -106,6 +109,55 @@ function requireAdmin(req, res) {
   return admin;
 }
 
+function safeSecretEqual(left, right) {
+  const leftHash = crypto.createHash('sha256').update(String(left ?? '')).digest();
+  const rightHash = crypto.createHash('sha256').update(String(right ?? '')).digest();
+  return crypto.timingSafeEqual(leftHash, rightHash);
+}
+
+function createSongAdminToken(username, now = Date.now()) {
+  const expiresAt = now + config.SONG_ADMIN_COOKIE_SECONDS * 1000;
+  const body = Buffer.from(JSON.stringify({
+    role: 'song',
+    sub: username,
+    exp: expiresAt,
+    iat: now,
+  })).toString('base64url');
+  return { token: `${body}.${sign(body)}`, expiresAt };
+}
+
+function getSongAdminFromRequest(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const token = cookies[config.SONG_ADMIN_COOKIE_NAME];
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [body, signature] = parts;
+  const expected = sign(body);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  if (actualBuffer.length !== expectedBuffer.length) return null;
+  if (!crypto.timingSafeEqual(actualBuffer, expectedBuffer)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    if (data.role !== 'song' || data.exp <= Date.now()) return null;
+    if (!config.SONG_ADMIN_USERNAME || data.sub !== config.SONG_ADMIN_USERNAME) return null;
+    return { username: data.sub, role: 'song' };
+  } catch {
+    return null;
+  }
+}
+
+// 歌曲维护台：主管理员或独立歌曲维护账号都可以使用名册/曲库接口。
+function requireRosterAdmin(req, res) {
+  const mainAdmin = getAdminFromRequest(req);
+  if (mainAdmin) return { ...mainAdmin, role: 'admin' };
+  const songAdmin = getSongAdminFromRequest(req);
+  if (songAdmin) return songAdmin;
+  res.status(401).json({ ok: false, error: '请先登录歌曲维护台或主管理员账号', code: 'ADMIN_REQUIRED' });
+  return null;
+}
+
 function buildCookie(name, value, maxAge) {
   const cookie = [
     `${name}=${encodeURIComponent(value)}`,
@@ -124,6 +176,7 @@ function sendApiError(res, error) {
     (error instanceof AuthError ||
       error instanceof ArtistError ||
       error instanceof ArtistLinkError ||
+      error instanceof LibraryError ||
       error.code === 'INVALID_PROFILE' ||
       error.code === 'INVALID_PASSWORD')
   ) {
@@ -210,6 +263,50 @@ app.post('/api/admin/logout', (req, res) => {
 app.get('/api/admin/me', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const admin = requireAdmin(req, res);
+  if (!admin) return;
+  res.json({ ok: true, admin });
+});
+
+app.post('/api/song-admin/login', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const ip = getClientIp(req, config) || 'unknown';
+  const rateKey = `song:${ip}`;
+  if (!allowAdminLogin(rateKey)) {
+    return res.status(429).json({ ok: false, error: '尝试次数过多，请稍后再试', code: 'SONG_ADMIN_RATE_LIMITED' });
+  }
+  const username = String(req.body?.username || '');
+  const password = String(req.body?.password || '');
+  // 主管理员也可以直接在这个入口登录，页面文案“主管理员也可进入”才成立。
+  const mainAdmin = auth.verifyAdminCredentials(username, password);
+  if (mainAdmin) {
+    adminLoginLog.delete(rateKey);
+    const { token } = auth.createAdminSessionToken();
+    res.setHeader('Set-Cookie', buildCookie(config.ADMIN_COOKIE_NAME, token, config.ADMIN_COOKIE_SECONDS));
+    return res.json({ ok: true, admin: { ...mainAdmin, role: 'admin' } });
+  }
+  if (!config.SONG_ADMIN_USERNAME || !config.SONG_ADMIN_PASSWORD) {
+    return res.status(503).json({ ok: false, error: '歌曲维护台账号未启用，请联系主管理员配置', code: 'SONG_ADMIN_DISABLED' });
+  }
+  const ok = safeSecretEqual(username, config.SONG_ADMIN_USERNAME) &&
+    safeSecretEqual(password, config.SONG_ADMIN_PASSWORD);
+  if (!ok) {
+    return res.status(401).json({ ok: false, error: '歌曲维护账号或密码错误', code: 'SONG_ADMIN_AUTH_FAILED' });
+  }
+  adminLoginLog.delete(rateKey);
+  const { token } = createSongAdminToken(config.SONG_ADMIN_USERNAME);
+  res.setHeader('Set-Cookie', buildCookie(config.SONG_ADMIN_COOKIE_NAME, token, config.SONG_ADMIN_COOKIE_SECONDS));
+  res.json({ ok: true, admin: { username: config.SONG_ADMIN_USERNAME, role: 'song' } });
+});
+
+app.post('/api/song-admin/logout', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Set-Cookie', buildCookie(config.SONG_ADMIN_COOKIE_NAME, '', 0));
+  res.json({ ok: true });
+});
+
+app.get('/api/song-admin/me', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
   if (!admin) return;
   res.json({ ok: true, admin });
 });
@@ -384,6 +481,37 @@ function handleFriendRequestResponse(accept) {
 app.post('/api/friends/requests/:id/accept', handleFriendRequestResponse(true));
 app.post('/api/friends/requests/:id/decline', handleFriendRequestResponse(false));
 
+app.get('/api/feedback/mine', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const user = requireUser(req, res);
+  if (!user) return;
+  res.json({ ok: true, feedback: library.listFeedback({ userId: user.id }) });
+});
+
+app.post('/api/feedback', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    const feedback = library.createFeedback(user.id, req.body || {});
+    res.status(201).json({ ok: true, feedback });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.delete('/api/feedback/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    const feedback = library.deleteFeedback(req.params.id, { userId: user.id });
+    res.json({ ok: true, feedback });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
 app.get('/api/leaderboard', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const user = getUserFromRequest(req);
@@ -410,8 +538,89 @@ app.get('/api/artists', (req, res) => {
   res.json({ ok: true, artists: artists.listActive(), stats: artists.getStats() });
 });
 
+app.get('/api/bgm', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, songs: library.listBgm() });
+});
+
+// 首页音乐：独立于歌曲维护台的曲库与 BGM 标记。
+app.get('/api/home-bgm', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const songs = library.listHomeBgm({ enabledOnly: true }).map((song) => ({
+    id: song.id,
+    name: song.name,
+    artistName: song.artistName,
+    album: song.album,
+    cover: song.cover,
+    duration: song.duration,
+  }));
+  const startIndex = songs.length ? Math.floor(Math.random() * songs.length) : 0;
+  res.json({ ok: true, songs, startIndex });
+});
+
+app.get('/api/home-bgm/:id', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const song = library.getHomeBgm(req.params.id);
+    if (!song.enabled) {
+      return res.status(404).json({ ok: false, error: '首页音乐不存在或已停用', code: 'HOME_BGM_NOT_FOUND' });
+    }
+    const getUrl = typeof music.getPlayableBgmUrl === 'function'
+      ? music.getPlayableBgmUrl.bind(music)
+      : music.getPlayableSongUrl.bind(music);
+    const url = await getUrl(song.neteaseId);
+    res.json({ ok: true, id: song.id, url });
+  } catch (error) {
+    console.error('[server] 获取首页音乐地址失败', error?.message || error);
+    res.status(error?.code === 'HOME_BGM_NOT_FOUND' ? 404 : 502).json({
+      ok: false,
+      error: error?.code === 'HOME_BGM_NOT_FOUND' ? '首页音乐不存在或已停用' : '音乐暂时无法播放，请稍后再试',
+      code: error?.code === 'HOME_BGM_NOT_FOUND' ? 'HOME_BGM_NOT_FOUND' : 'HOME_BGM_UNAVAILABLE',
+    });
+  }
+});
+
+app.get('/api/music/url/:id', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const songId = String(req.params.id || '').trim();
+  if (!/^\d{1,20}$/.test(songId) || songId === '0') {
+    return res.status(400).json({ ok: false, error: '歌曲 ID 不合法', code: 'SONG_ID_INVALID' });
+  }
+  try {
+    const url = await music.getPlayableSongUrl(songId);
+    res.json({ ok: true, url });
+  } catch (error) {
+    console.error('[server] 获取背景音乐地址失败', error?.message || error);
+    res.status(502).json({ ok: false, error: '音乐暂时无法播放，请稍后再试', code: 'AUDIO_UNAVAILABLE' });
+  }
+});
+
+app.get('/api/artists/:id/songs', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const artist = artists.listActive().find((item) => String(item.id) === String(req.params.id));
+  if (!artist) {
+    return res.status(404).json({ ok: false, error: '音乐人不存在', code: 'ARTIST_NOT_FOUND' });
+  }
+  const localSongs = library.getArtistLocalSongs(artist);
+  if (localSongs.length > 0) {
+    return res.json({ ok: true, source: 'local', songs: localSongs });
+  }
+  try {
+    const songs = await music.getArtistSongs(artist);
+    res.json({ ok: true, source: 'netease', songs });
+  } catch (error) {
+    console.error('[server] 获取音乐人歌曲失败', error?.message || error);
+    res.status(502).json({ ok: false, error: '歌曲列表暂时不可用，请稍后再试', code: 'ARTIST_SONGS_UNAVAILABLE' });
+  }
+});
+
 function refreshArtistDependentCaches() {
   music.invalidateArtistCatalog();
+  packs.reset();
+  void packs.refill();
+}
+
+function refreshLibraryDependentCaches() {
   packs.reset();
   void packs.refill();
 }
@@ -420,14 +629,14 @@ let adminImportBusy = false;
 
 app.get('/api/admin/artists', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const admin = requireAdmin(req, res);
+  const admin = requireRosterAdmin(req, res);
   if (!admin) return;
   res.json({ ok: true, artists: artists.listActive(), stats: artists.getStats() });
 });
 
 app.post('/api/admin/artists', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const admin = requireAdmin(req, res);
+  const admin = requireRosterAdmin(req, res);
   if (!admin) return;
   if (adminImportBusy) {
     return res.status(429).json({ ok: false, error: '正在处理另一个导入请求，请稍后重试', code: 'ARTIST_IMPORT_BUSY' });
@@ -447,7 +656,7 @@ app.post('/api/admin/artists', async (req, res) => {
 
 app.delete('/api/admin/artists/:id', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const admin = requireAdmin(req, res);
+  const admin = requireRosterAdmin(req, res);
   if (!admin) return;
   try {
     const artist = artists.remove(req.params.id);
@@ -460,11 +669,213 @@ app.delete('/api/admin/artists/:id', (req, res) => {
 
 app.post('/api/admin/artists/refresh', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const admin = requireAdmin(req, res);
+  const admin = requireRosterAdmin(req, res);
   if (!admin) return;
   try {
     const result = await artists.refreshMetadata({ force: true });
     res.json({ ok: true, result });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.get('/api/admin/users', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
+    const statusFilter = ['online', 'busy', 'offline'].includes(req.query.status) ? req.query.status : '';
+    const users = auth.listUsers({ query, limit: 300 }).map((user) => {
+      const presence = game.getUserActivity(user.id);
+      return {
+        ...user,
+        presence,
+        status: !presence.online ? 'offline' : presence.busy ? 'busy' : 'online',
+      };
+    }).filter((user) => !statusFilter || user.status === statusFilter);
+    res.json({ ok: true, users, total: users.length });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.get('/api/admin/feedback', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  const status = typeof req.query.status === 'string' ? req.query.status : '';
+  const category = typeof req.query.category === 'string' ? req.query.category : '';
+  res.json({
+    ok: true,
+    feedback: library.listFeedback({ status, category }),
+    stats: library.getFeedbackStats(),
+  });
+});
+
+app.post('/api/admin/feedback/:id/reply', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    const feedback = library.replyFeedback(req.params.id, req.body?.reply, admin.username);
+    res.json({ ok: true, feedback });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.delete('/api/admin/feedback/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    const feedback = library.deleteFeedback(req.params.id);
+    res.json({ ok: true, feedback });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.get('/api/admin/settings/bot', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  res.json({ ok: true, ...library.getBotDifficultyView() });
+});
+
+app.put('/api/admin/settings/bot', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    const key = req.body?.preset ?? req.body?.key ?? req.body?.difficulty;
+    library.setBotDifficulty(key);
+    res.json({ ok: true, ...library.getBotDifficultyView() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+function songAdminPayload() {
+  return { songs: library.listSongs(), bgm: library.listBgm() };
+}
+
+app.get('/api/admin/songs', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  res.json({
+    ok: true,
+    songs: library.listSongs({ query }),
+    bgm: library.listBgm(),
+  });
+});
+
+app.post('/api/admin/songs', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  const input = req.body?.input ?? req.body?.link ?? req.body?.url ?? req.body?.songId ?? '';
+  const artistIds = req.body?.artistIds ?? req.body?.artistId;
+  try {
+    let song = await library.addSong({ input, artistIds });
+    // 首页音乐由主管理台单独维护；歌曲维护台不能借此开启/关闭 BGM。
+    if (admin.role === 'admin' && typeof req.body?.isBgm === 'boolean') {
+      song = library.setBgm(song.id, req.body.isBgm);
+    }
+    refreshLibraryDependentCaches();
+    res.status(201).json({ ok: true, song, ...songAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.post('/api/admin/songs/:id/artists', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  try {
+    const song = library.updateSongArtists(req.params.id, req.body?.artistIds ?? req.body?.artistId);
+    refreshLibraryDependentCaches();
+    res.json({ ok: true, song, ...songAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.post('/api/admin/songs/:id/bgm', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  try {
+    const song = library.setBgm(req.params.id, Boolean(req.body?.enabled));
+    res.json({ ok: true, song, ...songAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+function homeBgmAdminPayload() {
+  return { ok: true, songs: library.listHomeBgm() };
+}
+
+app.get('/api/admin/home-bgm', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  res.json(homeBgmAdminPayload());
+});
+
+app.post('/api/admin/home-bgm', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  try {
+    const input = req.body?.input ?? req.body?.link ?? req.body?.url ?? req.body?.songId ?? '';
+    const song = await library.addHomeBgmSong({ input });
+    res.status(201).json({ ok: true, song, ...homeBgmAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.patch('/api/admin/home-bgm/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  if (typeof req.body?.enabled !== 'boolean') {
+    return res.status(400).json({ ok: false, error: 'enabled 必须是布尔值', code: 'INVALID_INPUT' });
+  }
+  try {
+    const song = library.setHomeBgmEnabled(req.params.id, req.body.enabled);
+    res.json({ ok: true, song, ...homeBgmAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.delete('/api/admin/home-bgm/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  try {
+    const song = library.removeHomeBgm(req.params.id);
+    res.json({ ok: true, song, ...homeBgmAdminPayload() });
+  } catch (error) {
+    sendApiError(res, error);
+  }
+});
+
+app.delete('/api/admin/songs/:id', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const admin = requireRosterAdmin(req, res);
+  if (!admin) return;
+  try {
+    const song = library.removeSong(req.params.id);
+    refreshLibraryDependentCaches();
+    res.json({ ok: true, song, ...songAdminPayload() });
   } catch (error) {
     sendApiError(res, error);
   }
@@ -547,6 +958,12 @@ function sendAppPage(req, res) {
 app.get('/profile', sendAppPage);
 app.get('/friends', sendAppPage);
 app.get('/user/:id', sendAppPage);
+app.get('/feedback', sendAppPage);
+app.get('/artists', sendAppPage);
+app.get('/songs', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'public/songs.html'));
+});
 
 app.use((error, req, res, next) => {
   if (error && error.type === 'entity.parse.failed') {
@@ -679,6 +1096,7 @@ module.exports = {
   game,
   auth,
   artists,
+  library,
   packs,
   start,
   shutdown,
