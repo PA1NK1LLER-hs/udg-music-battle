@@ -3573,81 +3573,12 @@ altcha-widget {
   font-size: 10px;
 }
 
-/* ---------- 独立名册页与歌曲展开 ---------- */
+/* ---------- 独立名册页 ---------- */
 .artists-screen .artists-card {
   width: 100%;
   margin: 0;
   border: 2px solid var(--ink);
   box-shadow: 6px 6px 0 rgba(167, 123, 255, 0.45);
-}
-
-.artist-songs {
-  margin-top: 10px;
-  padding: 8px 9px;
-  background: rgba(10, 6, 20, 0.06);
-  border: 1px dashed rgba(10, 6, 20, 0.35);
-}
-
-.artist-songs-head {
-  margin: 0 0 6px;
-  color: #4b2a86;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.artist-songs-empty {
-  margin: 0;
-  color: #5d4b86;
-  font-size: 11px;
-}
-
-.artist-songs-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.artist-song-row {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid rgba(10, 6, 20, 0.12);
-}
-
-.artist-song-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.artist-song-row a {
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-.artist-song-row a:hover {
-  color: #6b2cff;
-}
-
-.artist-song-row span {
-  color: #5d4b86;
-  font-size: 10px;
-  overflow-wrap: anywhere;
-}
-
-.artist-songs-btn {
-  cursor: pointer;
-}
-
-.artist-songs-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
 }
 
 /* ---------- 问题反馈页 ---------- */
@@ -5066,7 +4997,8 @@ altcha-widget {
   }
 }
 
-/* ---------- Music artist roster ---------- */
+
+/* ---------- Utilities ---------- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -5077,135 +5009,4 @@ altcha-widget {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.artists-card {
-  width: min(100%, 560px);
-}
-
-.artists-stats {
-  margin: 0 0 10px;
-  padding: 8px 10px;
-  background: var(--ink);
-  color: var(--lime);
-  border: 2px solid var(--ink);
-  font-size: 11px;
-  line-height: 1.5;
-  letter-spacing: 0.03em;
-}
-
-.artists-toolbar {
-  margin-bottom: 8px;
-}
-
-.artists-search input {
-  width: 100%;
-  padding: 9px 10px;
-  border: 2px solid var(--ink);
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-}
-
-.artists-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  max-height: 34vh;
-  overflow-y: auto;
-  padding: 8px;
-  background: #fff;
-  border: 2px solid var(--ink);
-  scrollbar-width: thin;
-  scrollbar-color: var(--violet) #fff;
-}
-
-.artist-chip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 6px 6px;
-  background: #f4f0ff;
-  border: 1px solid #b9a8e8;
-  color: var(--ink);
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-.artist-avatar {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  background: var(--violet);
-  color: var(--ink);
-}
-
-.artist-avatar img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.artist-avatar-fallback {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--acid), var(--cyan));
-  color: var(--ink);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.artist-avatar-fallback[hidden] {
-  display: none;
-}
-
-.artist-chip .artist-index {
-  flex: none;
-  width: 20px;
-  color: #6b5c93;
-  font-size: 9px;
-}
-
-.artist-chip .artist-chip-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 700;
-}
-
-.artists-empty {
-  grid-column: 1 / -1;
-  padding: 18px 8px;
-  text-align: center;
-  color: #5b4a86;
-  font-size: 11px;
-}
-
-.artists-contact {
-  margin: 12px 0 0;
-  color: #6b5c93;
-  font-size: 10px;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 380px) {
-  .artists-list {
-    grid-template-columns: 1fr;
-  }
 }

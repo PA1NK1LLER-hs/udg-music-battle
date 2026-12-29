@@ -349,14 +349,6 @@ window.fetch = async (url, options = {}) => {
     feedbackItems = feedbackItems.filter((item) => Number(item.id) !== Number(feedbackDeleteMatch[1]));
     return jsonResponse({ ok: true, feedback: { id: Number(feedbackDeleteMatch[1]) } });
   }
-  const artistSongsMatch = target.match(/^\/api\/artists\/(\d+)\/songs$/);
-  if (artistSongsMatch) {
-    return jsonResponse({
-      ok: true,
-      source: 'local',
-      songs: [{ id: '9001', name: '测试歌曲', artistName: 'Taco', album: '测试专辑', duration: 180000 }],
-    });
-  }
   if (target.startsWith('/api/music/url/')) {
     return jsonResponse({ ok: true, url: 'https://example.test/music.mp3' });
   }
@@ -1171,15 +1163,8 @@ window.eval(appSource);
   assert(tacoLink && tacoLink.getAttribute('href') === 'https://music.163.com/#/artist?id=35169519', 'artist card links to the NetEase artist page');
   assert(tacoLink && tacoLink.getAttribute('target') === '_blank' && tacoLink.getAttribute('rel') === 'noopener noreferrer', 'artist page opens safely in a new tab');
   assert(!document.querySelector('#artists-list .artist-link button, #artists-list .artist-remove'), 'user roster has no remove control');
-  const songsBtn = tacoCard.querySelector('.artist-songs-btn');
-  assert(songsBtn && songsBtn.textContent === '查看歌曲', 'artist card offers a song list toggle');
-  songsBtn.click();
-  await tick(20);
-  const artistSongs = tacoCard.querySelector('.artist-songs');
-  assert(artistSongs && !artistSongs.classList.contains('hidden'), 'artist songs expand on click');
-  assert(artistSongs.textContent.includes('测试歌曲') && artistSongs.textContent.includes('本站曲库已收录 1 首'), 'artist songs show the local library songs');
-  songsBtn.click();
-  assert(artistSongs.classList.contains('hidden'), 'artist songs collapse on second click');
+  assert(!tacoCard.querySelector('.artist-songs-btn, .artist-songs'), 'artist card has no song expand control');
+  assert(!document.getElementById('artists-list').textContent.includes('查看歌曲'), 'artist roster shows no song-list button');
   assert(!document.querySelector('.site-footer')?.textContent.includes('PA1NK1LLER'), 'footer has no contact text');
   const artistSearch = document.getElementById('artists-search');
   artistSearch.value = 'Yak';

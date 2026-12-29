@@ -290,7 +290,6 @@
   let artistsLoaded = false;
   let artistsBusy = false;
   let artistsQuery = '';
-  const artistSongsCache = new Map();
 
   const feedbackState = {
     list: [],
@@ -2087,10 +2086,6 @@
       facts.className = 'artist-card-facts';
       facts.textContent = `${Number(artist.musicSize) || 0} 首歌曲 · ${Number(artist.albumSize) || 0} 张专辑`;
       body.appendChild(facts);
-
-      const songsWrap = document.createElement('div');
-      songsWrap.className = 'artist-songs hidden';
-      body.appendChild(songsWrap);
       card.appendChild(body);
 
       const actions = document.createElement('div');
@@ -2109,101 +2104,9 @@
         unavailable.textContent = '暂无音乐人专页';
         actions.appendChild(unavailable);
       }
-      const songsBtn = document.createElement('button');
-      songsBtn.type = 'button';
-      songsBtn.className = 'btn btn-small btn-ghost artist-songs-btn';
-      songsBtn.textContent = '查看歌曲';
-      songsBtn.setAttribute('aria-expanded', 'false');
-      songsBtn.addEventListener('click', () => {
-        void toggleArtistSongs(artist, songsBtn, songsWrap);
-      });
-      actions.appendChild(songsBtn);
       card.appendChild(actions);
       artistsList.appendChild(card);
     }
-  }
-
-  function artistSongLine(song) {
-    const row = document.createElement('li');
-    row.className = 'artist-song-row';
-    const title = song.name || song.title || '未命名歌曲';
-    const artistsText = Array.isArray(song.artists)
-      ? song.artists.map((item) => (typeof item === 'string' ? item : item?.name)).filter(Boolean).join(' / ')
-      : String(song.artists || song.artistName || '');
-    const albumText = typeof song.album === 'object' && song.album ? song.album.name : String(song.album || '');
-    const link = document.createElement('a');
-    link.href = `https://music.163.com/#/song?id=${encodeURIComponent(String(song.id))}`;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = title;
-    row.appendChild(link);
-    const meta = document.createElement('span');
-    meta.textContent = [artistsText, albumText].filter(Boolean).join(' · ');
-    row.appendChild(meta);
-    return row;
-  }
-
-  async function toggleArtistSongs(artist, button, wrap) {
-    const isOpen = !wrap.classList.contains('hidden');
-    if (isOpen) {
-      wrap.classList.add('hidden');
-      button.textContent = '查看歌曲';
-      button.setAttribute('aria-expanded', 'false');
-      return;
-    }
-    wrap.classList.remove('hidden');
-    button.textContent = '收起歌曲';
-    button.setAttribute('aria-expanded', 'true');
-    if (artistSongsCache.has(String(artist.id))) {
-      renderArtistSongs(wrap, artistSongsCache.get(String(artist.id)));
-      return;
-    }
-    wrap.replaceChildren();
-    const loading = document.createElement('p');
-    loading.className = 'artist-songs-empty';
-    loading.textContent = '正在读取歌曲…';
-    wrap.appendChild(loading);
-    button.disabled = true;
-    try {
-      const response = await fetch(`/api/artists/${encodeURIComponent(String(artist.id))}/songs`, { cache: 'no-store' });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) throw new Error(data.error || '歌曲列表暂时不可用');
-      const payload = { songs: Array.isArray(data.songs) ? data.songs : [], source: data.source || '' };
-      artistSongsCache.set(String(artist.id), payload);
-      if (!wrap.classList.contains('hidden')) renderArtistSongs(wrap, payload);
-    } catch (error) {
-      if (!wrap.classList.contains('hidden')) {
-        wrap.replaceChildren();
-        const failed = document.createElement('p');
-        failed.className = 'artist-songs-empty';
-        failed.textContent = error?.message || '歌曲列表暂时不可用';
-        wrap.appendChild(failed);
-      }
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  function renderArtistSongs(wrap, payload) {
-    wrap.replaceChildren();
-    const songs = payload.songs;
-    if (!songs.length) {
-      const empty = document.createElement('p');
-      empty.className = 'artist-songs-empty';
-      empty.textContent = '这位音乐人暂时没有可展示的歌曲。';
-      wrap.appendChild(empty);
-      return;
-    }
-    const head = document.createElement('p');
-    head.className = 'artist-songs-head';
-    head.textContent = payload.source === 'local'
-      ? `本站曲库已收录 ${songs.length} 首`
-      : `网易云热门前 ${songs.length} 首`;
-    wrap.appendChild(head);
-    const list = document.createElement('ul');
-    list.className = 'artist-songs-list';
-    for (const song of songs) list.appendChild(artistSongLine(song));
-    wrap.appendChild(list);
   }
 
   async function loadArtists(force = false) {
