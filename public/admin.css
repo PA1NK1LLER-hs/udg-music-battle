@@ -1,0 +1,440 @@
+/* UDGLINK admin console — reuses the public pixel / Y2K tokens */
+.admin-page {
+  padding-bottom: 48px;
+}
+
+.admin-topbar {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 16px 8px;
+}
+
+.admin-topbar .brand-sub small {
+  font-size: 10px;
+}
+
+.admin-shell {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 18px 16px 56px;
+}
+
+.admin-login-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6vh 0 24px;
+}
+
+.admin-login-card {
+  width: min(100%, 500px);
+}
+
+.admin-login-card .card-body {
+  padding: 20px;
+}
+
+.admin-login-card .card-head h1 {
+  margin: 10px 0 8px;
+  color: var(--cream);
+  font-size: clamp(24px, 5vw, 34px);
+  letter-spacing: 0.04em;
+}
+
+.admin-login-card .card-head p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.admin-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-form label,
+.admin-import-card label {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-form input,
+.admin-import-card textarea,
+.admin-roster-tools input {
+  width: 100%;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  outline: none;
+  box-shadow: 3px 3px 0 rgba(167, 123, 255, 0.55);
+}
+
+.admin-form input:focus,
+.admin-import-card textarea:focus,
+.admin-roster-tools input:focus {
+  border-color: var(--acid);
+  box-shadow: 3px 3px 0 var(--acid);
+}
+
+.admin-import-card textarea {
+  resize: vertical;
+  min-height: 88px;
+  white-space: pre-wrap;
+}
+
+.admin-wide-btn {
+  width: 100%;
+}
+
+.admin-hint code {
+  padding: 1px 5px;
+  background: rgba(215, 255, 63, 0.14);
+  border: 1px solid rgba(215, 255, 63, 0.35);
+  color: var(--acid);
+  font-family: inherit;
+}
+
+.admin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.admin-heading h1 {
+  margin: 6px 0 6px;
+  color: var(--cream);
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+}
+
+.admin-sub {
+  margin: 0;
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.admin-head-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.admin-stats {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--ink);
+  border: 2px solid var(--violet);
+  color: var(--acid);
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.admin-import-card {
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+.admin-import-card .card-body {
+  padding: 16px 18px 18px;
+}
+
+.admin-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.admin-message {
+  min-height: 22px;
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-message:empty {
+  display: none;
+}
+
+.admin-message.is-info {
+  background: rgba(92, 242, 255, 0.1);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.admin-message.is-success {
+  background: rgba(215, 255, 63, 0.1);
+  border-color: var(--acid);
+  color: var(--acid);
+}
+
+.admin-message.is-error {
+  background: rgba(255, 79, 110, 0.12);
+  border-color: #ff4f6e;
+  color: #ff9bb0;
+}
+
+.admin-import-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.admin-import-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-roster-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+
+.admin-roster-head h2 {
+  margin: 4px 0 0;
+  color: var(--cream);
+  font-size: clamp(20px, 3vw, 26px);
+  letter-spacing: 0.03em;
+}
+
+.admin-roster-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: min(100%, 360px);
+  flex: 1;
+  max-width: 460px;
+}
+
+.admin-roster-tools input {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-count {
+  flex: none;
+  color: var(--acid);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.admin-artists-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.admin-artist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  background: linear-gradient(160deg, var(--paper), #dcd0ff);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(215, 255, 63, 0.75);
+  color: var(--ink);
+}
+
+.admin-avatar {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(135deg, rgba(10, 6, 20, 0.22) 0 8px, rgba(10, 6, 20, 0.08) 8px 16px),
+    linear-gradient(135deg, var(--violet), var(--pink));
+  border: 2px solid var(--ink);
+}
+
+.admin-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.admin-avatar-fallback[hidden] {
+  display: none;
+}
+
+.admin-artist-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-artist-name {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-artist-meta,
+.admin-artist-alias,
+.admin-artist-facts {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #514273;
+}
+
+.admin-artist-alias {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-artist-facts {
+  color: #3e3161;
+}
+
+.admin-artist-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(53, 35, 79, 0.35);
+}
+
+.admin-avatar-state {
+  color: #7b6b9f;
+  font-size: 10px;
+}
+
+.admin-avatar-state.is-ready {
+  color: #3d6e00;
+}
+
+.admin-delete-btn {
+  appearance: none;
+  border: 2px solid var(--ink);
+  background: #ff4f6e;
+  color: var(--ink);
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.admin-delete-btn:hover {
+  background: var(--pink);
+}
+
+.admin-delete-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.admin-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.admin-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 2px dashed var(--line);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .admin-topbar {
+    padding: 12px 12px 6px;
+  }
+
+  .admin-shell {
+    padding: 14px 12px 44px;
+  }
+
+  .admin-login-wrap {
+    padding-top: 3vh;
+  }
+
+  .admin-head-actions {
+    width: 100%;
+  }
+
+  .admin-head-actions .btn {
+    flex: 1 1 120px;
+  }
+
+  .admin-import-card .card-body,
+  .admin-login-card .card-body {
+    padding: 14px;
+  }
+
+  .admin-roster-tools {
+    max-width: none;
+    width: 100%;
+  }
+
+  .admin-artists-list {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  .admin-artist-card {
+    padding: 9px;
+  }
+
+  .admin-avatar {
+    aspect-ratio: 1 / 1;
+  }
+
+  .admin-artist-name {
+    font-size: 14px;
+  }
+
+  .admin-avatar-state {
+    display: none;
+  }
+}

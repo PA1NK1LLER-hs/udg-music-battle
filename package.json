@@ -1,0 +1,41 @@
+{
+  "name": "udg-music-battle",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UDG 听歌竞猜双人匹配 MVP",
+  "main": "server.js",
+  "scripts": {
+    "start:music": "node music-server.js",
+    "start:game": "node server.js",
+    "dev": "node scripts/dev.js",
+    "test": "node test/scoring.js && node test/leaderboard.js && node test/artists-roster.js && node test/admin.js && node test/admin-ui.js && node test/audio-probe.js && node test/audio-prepare.js && node test/proxy-ip.js && node test/postgame-room.js && node test/integration.js && node test/bot-presence.js && node test/ui-smoke.js",
+    "test:scoring": "node test/scoring.js",
+    "test:leaderboard": "node test/leaderboard.js",
+    "test:roster": "node test/artists-roster.js",
+    "test:admin": "node test/admin.js",
+    "test:admin-ui": "node test/admin-ui.js",
+    "test:audio": "node test/audio-probe.js",
+    "test:prepare": "node test/audio-prepare.js",
+    "test:proxy": "node test/proxy-ip.js",
+    "test:integration": "node test/integration.js",
+    "test:postgame": "node test/postgame-room.js",
+    "test:bot": "node test/bot-presence.js",
+    "test:ui": "node test/ui-smoke.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@mf-creations/neteasecloudmusicapi": "4.42.1",
+    "altcha": "3.9.2",
+    "altcha-lib": "2.10.0",
+    "express": "4.21.2",
+    "geoip-lite": "^2.0.3",
+    "music-metadata": "^11.16.1",
+    "qrcode": "^1.5.4",
+    "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

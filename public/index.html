@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08040f">
+  <meta name="description" content="UDGLINK 双人实时听歌抢答：10 首歌，每题 10 秒，先答对得分更高。">
+  <title>UDGLINK</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css?v=15">
+  <script src="/vendor/altcha.min.js?v=6" defer></script>
+  <script src="/app.js?v=18" defer></script>
+</head>
+<body>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>UDGLINK RADIO 2000</span><i>✦</i><span>听歌抢答</span><i>✦</i><span>10 SECONDS</span><i>✦</i><span>PIXEL SOUND DUEL</span><i>✦</i><span>先答对 +10</span><i>✦</i><span>后答对 +6</span><i>✦</i>
+      <span>UDGLINK RADIO 2000</span><i>✦</i><span>听歌抢答</span><i>✦</i><span>10 SECONDS</span><i>✦</i><span>PIXEL SOUND DUEL</span><i>✦</i><span>先答对 +10</span><i>✦</i><span>后答对 +6</span><i>✦</i>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="UDGLINK 首页">
+      <span class="brand-mark">UDGLINK</span>
+      <span class="brand-sub"><small>FREQ.2000</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="top-meta">
+        <span class="conn-dot" id="conn-dot" aria-hidden="true"></span>
+        <span id="conn-text">双人实时对战</span>
+      </div>
+      <span class="online-badge" id="online-count" aria-live="polite">在线 10</span>
+    </div>
+  </header>
+
+  <main class="app">
+    <section id="screen-entry" class="screen entry-screen" aria-label="入场与登录">
+      <nav class="entry-nav" aria-label="快捷入口">
+        <button id="leaderboard-btn" class="entry-nav-btn" type="button">排行榜</button>
+        <button id="artists-btn" class="entry-nav-btn" type="button">音乐人名册</button>
+        <button id="friends-btn" class="entry-nav-btn" type="button">好友</button>
+        <button id="profile-btn" class="entry-nav-btn" type="button">个人资料</button>
+      </nav>
+
+      <div class="hero-rules" aria-label="对局规则">
+        <div class="rule-chip"><strong>10</strong><span>题一局</span></div>
+        <div class="rule-chip"><strong>10s</strong><span>每题限时</span></div>
+        <div class="rule-chip"><strong>+10</strong><span>先答对得分</span></div>
+      </div>
+
+      <div class="entry-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_ENTRY.EXE</span>
+          <span class="win-tag">v3.0</span>
+        </div>
+        <div class="card-body">
+          <div class="card-head">
+            <span class="step-badge">入场 / ENTER</span>
+            <h2>先过这一关</h2>
+            <p>完成人机校验，选择登录或注册进入。登录只需昵称和密码，注册后立即登录。</p>
+          </div>
+
+          <div class="region-line">
+            <span class="region-label">IP 属地</span>
+            <strong id="region-value" class="region-value">检测中…</strong>
+            <span class="region-hint">自动识别</span>
+          </div>
+
+          <div class="altcha-box">
+            <div class="field-label"><span>人机校验</span><small>HUMAN CHECK</small></div>
+            <altcha-widget id="altcha" challenge="/api/altcha/challenge" auto="off" language="zh-cn" theme="cyberpunk"></altcha-widget>
+            <p id="verify-status" class="verify-status" role="status">正在准备校验…</p>
+          </div>
+
+          <form id="profile-form" novalidate>
+            <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+              <button id="tab-login" class="auth-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="auth-fields" data-mode="login">登录</button>
+              <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-fields" data-mode="register">注册</button>
+            </div>
+            <div id="auth-fields" role="tabpanel" aria-labelledby="tab-login">
+              <div class="form-row two">
+                <label for="nickname">
+                  <span class="field-label"><span>昵称</span><em>必填</em></span>
+                  <input id="nickname" name="nickname" maxlength="12" autocomplete="username" placeholder="例如：耳机党">
+                </label>
+                <label for="password">
+                  <span class="field-label"><span>密码</span><em>必填</em></span>
+                  <input id="password" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="4–64 位">
+                </label>
+              </div>
+              <div id="register-fields" class="hidden">
+                <div class="form-row two">
+                  <label for="age">
+                    <span class="field-label"><span>年龄</span><em>注册必填</em></span>
+                    <input id="age" name="age" type="number" min="1" max="120" inputmode="numeric" placeholder="18">
+                  </label>
+                  <label for="gender">
+                    <span class="field-label"><span>性别</span><em>注册必填</em></span>
+                    <select id="gender" name="gender" required>
+                      <option value="" selected disabled>请选择</option>
+                      <option value="男">男</option>
+                      <option value="女">女</option>
+                      <option value="其他">其他</option>
+                      <option value="保密">保密</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="full" for="wechat">
+                  <span class="field-label"><span>微信号</span><em class="optional">选填</em></span>
+                  <input id="wechat" name="wechat" maxlength="40" autocomplete="off" placeholder="选填，对局内双方可见">
+                </label>
+              </div>
+              <p id="login-hint" class="form-hint"><span class="hint-mark" aria-hidden="true">▸</span>已有账号：输入昵称和密码登录。账号不存在或密码错误时，请检查后重试，或切换到「注册」。</p>
+              <p id="register-hint" class="form-hint hidden"><span class="hint-mark" aria-hidden="true">▸</span>新账号：填写昵称、密码、年龄和性别；微信号选填，只在本局双方之间展示。注册完成后立即登录。</p>
+              <button id="start-btn" class="btn btn-primary" type="submit" disabled><span id="start-btn-label">登录</span> <span class="btn-arrow" aria-hidden="true">→</span></button>
+              <p id="form-error" class="form-error" role="alert"></p>
+            </div>
+          </form>
+
+          <div id="logged-panel" class="logged-panel hidden">
+            <div class="logged-head">
+              <span class="avatar" aria-hidden="true">你</span>
+              <div class="logged-identity">
+                <strong id="logged-nickname">—</strong>
+                <span id="logged-meta">—</span>
+              </div>
+            </div>
+            <div class="logged-info">
+              <span>IP 属地 <strong id="logged-region">—</strong></span>
+              <span id="logged-stats">已玩 0 局 · 胜率 0%</span>
+            </div>
+            <div class="logged-actions">
+              <button id="match-btn" class="btn btn-primary" type="button" disabled>开始匹配 <span class="btn-arrow" aria-hidden="true">→</span></button>
+              <button id="edit-profile-btn" class="btn btn-ghost" type="button">个人中心</button>
+              <button id="logout-btn" class="btn btn-ghost" type="button">退出登录</button>
+            </div>
+          </div>
+
+          <p class="card-footnote" aria-hidden="true">LOGIN / REGISTER · JUST PRESS PLAY</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-queue" class="screen queue-screen hidden" aria-live="polite">
+      <div class="queue-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_QUEUE.EXE</span>
+          <span class="win-tag">SEARCHING</span>
+        </div>
+        <div class="queue-body">
+          <div class="queue-art" aria-hidden="true">
+            <img class="queue-gif" src="/assets/queue-search.gif" width="160" height="160" alt="">
+          </div>
+          <p class="kicker">正在寻找对手 / SEARCHING</p>
+          <h2>把耳机戴好，<br><span class="neon-text">下一位听众马上到。</span></h2>
+          <div class="queue-player">
+            <span class="avatar" aria-hidden="true">你</span>
+            <div>
+              <strong id="queue-nickname">—</strong>
+              <span id="queue-meta">—</span>
+            </div>
+          </div>
+          <div class="queue-status">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="queue-count">正在排队…</span>
+          </div>
+          <p id="queue-hint" class="queue-hint">正在寻找对手，请稍候…</p>
+          <button id="cancel-queue-btn" class="btn btn-ghost" type="button">取消匹配</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-game" class="screen game-screen hidden" aria-label="答题对局">
+      <div class="game-top">
+        <div class="scoreboard pixel-card">
+          <div class="player opponent">
+            <button id="opp-avatar-btn" class="game-avatar-btn" type="button" aria-label="查看对手并添加好友" aria-haspopup="dialog" aria-expanded="false" aria-controls="opp-friend-popover" title="查看对手 / 添加好友">
+              <span id="opp-avatar" class="avatar game-avatar" aria-hidden="true">—</span>
+            </button>
+            <div class="player-meta">
+              <span class="player-label">RIVAL / 对手</span>
+              <div class="player-name-row">
+                <strong id="opp-name">—</strong>
+              </div>
+              <span class="player-sub" id="opp-meta">—</span>
+              <button id="opp-wechat-line" class="player-wechat hidden" type="button"><span class="wechat-prefix">wechat:</span><span id="opp-wechat">—</span></button>
+            </div>
+            <b id="opp-score">0</b>
+            <div id="opp-friend-popover" class="opp-friend-popover hidden" role="dialog" aria-label="对手名片">
+              <div class="opp-friend-head">
+                <span id="opp-friend-popover-avatar" class="avatar game-avatar" aria-hidden="true">—</span>
+                <div class="opp-friend-who">
+                  <strong id="opp-friend-popover-name">—</strong>
+                  <span id="opp-friend-popover-relation">对手</span>
+                </div>
+              </div>
+              <p id="opp-friend-popover-hint" class="opp-friend-hint"></p>
+              <div class="opp-friend-actions">
+                <button id="opp-friend-action-btn" class="btn btn-small btn-primary" type="button">添加好友</button>
+                <button id="opp-friend-close-btn" class="btn btn-small btn-ghost" type="button">关闭</button>
+              </div>
+            </div>
+          </div>
+          <span class="vs" aria-hidden="true">VS</span>
+          <div class="player you">
+            <div class="player-meta">
+              <span class="player-label">YOU / 你</span>
+              <div class="player-name-row">
+                <strong id="you-name">—</strong>
+              </div>
+              <span class="player-sub" id="you-meta">—</span>
+              <button id="you-wechat-line" class="player-wechat hidden" type="button"><span class="wechat-prefix">wechat:</span><span id="you-wechat">—</span></button>
+            </div>
+            <b id="you-score">0</b>
+          </div>
+        </div>
+
+        <div class="progress-wrap pixel-card">
+          <div class="progress-meta">
+            <span id="question-progress">第 1 / 10 题</span>
+            <span id="timer-text">10.0s</span>
+          </div>
+          <div class="progress-track" aria-hidden="true"><div id="timer-bar" class="progress-bar"></div></div>
+        </div>
+      </div>
+
+      <div id="rematch-banner" class="rematch-banner pixel-card hidden" role="status" aria-live="polite">
+        <span id="rematch-banner-text" class="rematch-banner-text">—</span>
+        <span id="rematch-countdown" class="rematch-countdown"></span>
+        <div class="rematch-actions">
+          <button id="rematch-accept-btn" class="btn btn-small btn-primary" type="button">接受</button>
+          <button id="rematch-decline-btn" class="btn btn-small btn-ghost" type="button">拒绝</button>
+          <button id="rematch-cancel-btn" class="btn btn-small btn-ghost" type="button">取消邀请</button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <div class="play-panel pixel-card">
+          <div class="panel-topline" aria-hidden="true">
+            <span><span class="rec-dot"></span>NOW PLAYING</span>
+            <span>UDGLINK_FM 2000</span>
+          </div>
+
+          <div class="listen-row">
+            <div class="listen-visual">
+              <div class="equalizer" id="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="listen-copy">
+                <span class="kicker">试听片段 / CLIP</span>
+                <strong id="listen-status">准备下一题…</strong>
+              </div>
+            </div>
+            <button id="play-btn" class="btn btn-small btn-ghost hidden" type="button">▶ 点击播放</button>
+          </div>
+
+          <div id="question-area" class="question-area">
+            <p class="kicker" id="question-kicker">第 1 题</p>
+            <h2 id="question-title">听 10 秒，选出歌名。</h2>
+            <div id="options" class="options" role="group" aria-label="歌名选项"></div>
+            <p id="answer-status" class="answer-status" role="status"></p>
+          </div>
+
+          <div id="reveal-overlay" class="reveal hidden" aria-live="assertive">
+            <span class="kicker">本题揭晓 / REVEAL</span>
+            <h3 id="reveal-song">—</h3>
+            <p id="reveal-artist">—</p>
+            <div class="reveal-scores">
+              <span id="reveal-you">你 +0</span>
+              <span id="reveal-opp">对手 +0</span>
+            </div>
+            <p id="reveal-next" class="reveal-next">下一题马上开始</p>
+          </div>
+        </div>
+
+        <aside class="chat-panel pixel-card" aria-label="对局聊天">
+          <div class="chat-head">
+            <div class="chat-title">
+              <span class="kicker">COMMS / 边听边聊</span>
+              <span id="chat-hint" class="chat-hint">每 2 秒 1 条 · 最多 100 字</span>
+            </div>
+            <div class="chat-head-tools">
+              <button id="show-result-btn" class="chat-result-btn hidden" type="button">查看结算</button>
+              <span class="chat-signal" aria-hidden="true">///</span>
+            </div>
+          </div>
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" maxlength="100" autocomplete="off" placeholder="发送一条弹幕…" aria-label="聊天内容">
+            <button id="chat-submit-btn" class="btn btn-small btn-primary" type="submit">发送</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <div id="result-overlay" class="result-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_RESULT.EXE</span>
+          <span class="win-tag">GAME OVER</span>
+        </div>
+        <button id="result-chat-btn" class="result-chat-btn" type="button" aria-label="收起结算并继续聊天">去聊天 ✕</button>
+        <div class="result-body">
+          <p class="kicker">对局结束 / GAME OVER</p>
+          <h2 id="result-title">—</h2>
+          <p id="result-sub" class="result-sub">—</p>
+          <div class="result-scores">
+            <div class="you">
+              <div class="result-player">
+                <span class="result-role">你</span>
+                <strong id="result-you-name">—</strong>
+                <span id="result-you-wechat-line" class="result-wechat hidden">wechat:<span id="result-you-wechat"></span></span>
+              </div>
+              <strong id="result-you-score">0</strong>
+            </div>
+            <span class="vs" aria-hidden="true">:</span>
+            <div class="opponent">
+              <div class="result-player">
+                <span class="result-role">对手</span>
+                <strong id="result-opp-name">—</strong>
+                <span id="result-wechat-line" class="result-wechat hidden">wechat:<span id="result-wechat"></span></span>
+              </div>
+              <strong id="result-opp-score">0</strong>
+            </div>
+          </div>
+          <div class="result-summary" id="result-summary"></div>
+          <div class="result-actions">
+            <button id="again-btn" class="btn btn-primary" type="button">再来一局</button>
+            <button id="result-share-btn" class="btn btn-ghost" type="button">分享战绩</button>
+            <button id="home-btn" class="btn btn-ghost" type="button">返回首页</button>
+          </div>
+          <p id="result-room-hint" class="result-room-hint" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <section id="screen-profile" class="screen social-screen hidden" aria-labelledby="profile-page-title">
+      <div class="social-topline">
+        <button id="profile-back-btn" class="social-back-btn" type="button">← 首页</button>
+        <span class="social-topline-title">PLAYER FILE</span>
+        <button id="profile-friends-btn" class="social-link-btn" type="button">好友列表</button>
+      </div>
+      <div class="social-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_PROFILE.EXE</span>
+          <span class="win-tag">MY FILE</span>
+        </div>
+        <div class="social-body">
+          <p id="profile-loading" class="social-loading" role="status">正在读取资料…</p>
+          <p id="profile-error" class="social-error hidden" role="alert"></p>
+          <div id="profile-view" class="profile-view hidden">
+            <div class="profile-hero">
+              <span id="profile-avatar" class="avatar social-avatar" aria-hidden="true">你</span>
+              <div class="profile-identity">
+                <span class="kicker">个人资料 / PROFILE</span>
+                <h2 id="profile-page-title"><span id="profile-nickname">—</span></h2>
+                <p id="profile-meta" class="social-muted">—</p>
+                <p id="profile-region" class="profile-region">IP 属地：—</p>
+              </div>
+            </div>
+            <div class="social-stats" aria-label="我的战绩统计">
+              <div><small>对局</small><strong id="profile-games">0</strong></div>
+              <div><small>胜场</small><strong id="profile-wins">0</strong></div>
+              <div><small>胜率</small><strong id="profile-rate">0%</strong></div>
+              <div><small>最高连胜</small><strong id="profile-streak">0</strong></div>
+              <div><small>累计得分</small><strong id="profile-points">0</strong></div>
+            </div>
+            <div class="social-actions">
+              <button id="profile-edit-toggle-btn" class="btn btn-primary" type="button">编辑资料</button>
+              <button id="profile-friends-btn-2" class="btn btn-ghost" type="button">好友与搜索</button>
+            </div>
+            <div class="social-section">
+              <div class="social-section-head"><h3>最近战绩</h3><span>最近 10 局</span></div>
+              <div id="profile-history" class="match-history"></div>
+            </div>
+          </div>
+          <div id="profile-edit-card" class="profile-edit-card hidden">
+            <div class="social-section-head"><h3>编辑个人资料</h3><span>修改后立即生效</span></div>
+            <form id="profile-edit-form" novalidate>
+              <label for="edit-nickname">
+                <span class="field-label"><span>昵称</span><em>必填</em></span>
+                <input id="edit-nickname" maxlength="12" autocomplete="nickname">
+              </label>
+              <div class="form-row two">
+                <label for="edit-age">
+                  <span class="field-label"><span>年龄</span><em>必填</em></span>
+                  <input id="edit-age" type="number" min="1" max="120" inputmode="numeric">
+                </label>
+                <label for="edit-gender">
+                  <span class="field-label"><span>性别</span><em>必填</em></span>
+                  <select id="edit-gender">
+                    <option value="" disabled>请选择</option>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                    <option value="其他">其他</option>
+                    <option value="保密">保密</option>
+                  </select>
+                </label>
+              </div>
+              <label for="edit-wechat">
+                <span class="field-label"><span>微信号</span><em class="optional">选填</em></span>
+                <input id="edit-wechat" maxlength="40" autocomplete="off" placeholder="选填，对局内双方可见">
+              </label>
+              <p class="form-hint"><span class="hint-mark" aria-hidden="true">▸</span>微信号选填，填写后只在本局双方之间展示；不填写则完全不展示。</p>
+              <p id="edit-profile-error" class="form-error" role="alert"></p>
+              <div class="modal-actions">
+                <button id="edit-save-btn" class="btn btn-primary" type="submit">保存资料</button>
+                <button id="edit-cancel-btn" class="btn btn-ghost" type="button">取消</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-friends" class="screen social-screen hidden" aria-labelledby="friends-page-title">
+      <div class="social-topline">
+        <button id="friends-back-btn" class="social-back-btn" type="button">← 首页</button>
+        <span class="social-topline-title">FRIEND FREQUENCY</span>
+        <button id="friends-refresh-btn" class="social-link-btn" type="button">刷新</button>
+      </div>
+      <div class="social-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_FRIENDS.EXE</span>
+          <span class="win-tag">ONLINE ONLY</span>
+        </div>
+        <div class="social-body">
+          <div class="friends-head">
+            <div>
+              <span class="kicker">好友频道 / FRIENDS</span>
+              <h2 id="friends-page-title">找到你的听歌搭子。</h2>
+            </div>
+            <div class="friends-head-stats">
+              <span><strong id="friends-count">0</strong> 位好友</span>
+              <span><strong id="friend-online-count">0</strong> 人在线</span>
+            </div>
+          </div>
+          <p class="social-muted">可以搜索昵称、查看对方战绩、添加好友；对方同时在线且空闲时，才能发送对战邀请。</p>
+          <div class="social-tabs" role="tablist" aria-label="好友页面导航">
+            <button class="social-tab is-active" type="button" role="tab" aria-selected="true" data-friends-tab="list">好友 <span id="friends-badge" class="tab-badge">0</span></button>
+            <button class="social-tab" type="button" role="tab" aria-selected="false" data-friends-tab="search">找好友</button>
+            <button class="social-tab" type="button" role="tab" aria-selected="false" data-friends-tab="requests">申请 <span id="requests-badge" class="tab-badge">0</span></button>
+          </div>
+          <p id="friends-error" class="social-error hidden" role="alert"></p>
+          <div id="friends-panel-list" class="friends-panel" role="tabpanel">
+            <div id="friends-list" class="friend-list"></div>
+          </div>
+          <div id="friends-panel-search" class="friends-panel hidden" role="tabpanel">
+            <form id="friend-search-form" class="friend-search-form" role="search">
+              <label for="friend-search-input" class="field-label"><span>按昵称搜索</span><em>最多 30 个字符</em></label>
+              <div class="friend-search-row">
+                <input id="friend-search-input" type="search" maxlength="30" placeholder="输入好友昵称…" autocomplete="off" enterkeyhint="search">
+                <button id="friend-search-submit" class="btn btn-primary" type="submit">搜索</button>
+              </div>
+            </form>
+            <p id="friend-search-status" class="social-muted" role="status">输入昵称，找到你的听歌搭子。</p>
+            <div id="friend-search-results" class="friend-list"></div>
+          </div>
+          <div id="friends-panel-requests" class="friends-panel hidden" role="tabpanel">
+            <div class="social-section-head"><h3>收到的申请</h3><span>同意后即可成为好友</span></div>
+            <div id="friend-request-list" class="friend-list"></div>
+            <div class="social-section-head"><h3>我发出的申请</h3><span>等待对方回应</span></div>
+            <div id="friend-outgoing-list" class="friend-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-user" class="screen social-screen hidden" aria-labelledby="user-profile-name">
+      <div class="social-topline">
+        <button id="user-back-btn" class="social-back-btn" type="button">← 返回</button>
+        <span class="social-topline-title">PLAYER FILE</span>
+        <button id="user-my-profile-btn" class="social-link-btn" type="button">我的资料</button>
+      </div>
+      <div class="social-card pixel-card">
+        <div class="window-bar" aria-hidden="true">
+          <span class="win-dots"><i></i><i></i><i></i></span>
+          <span class="win-title">UDGLINK_PLAYER.EXE</span>
+          <span class="win-tag">VIEW</span>
+        </div>
+        <div class="social-body">
+          <p id="user-profile-loading" class="social-loading" role="status">正在读取玩家资料…</p>
+          <p id="user-profile-error" class="social-error hidden" role="alert"></p>
+          <div id="user-profile-view" class="profile-view hidden">
+            <div class="profile-hero">
+              <span id="user-avatar" class="avatar social-avatar" aria-hidden="true">?</span>
+              <div class="profile-identity">
+                <span class="kicker">玩家档案 / PLAYER</span>
+                <h2 id="user-profile-name">—</h2>
+                <p id="user-meta" class="social-muted">—</p>
+                <p id="user-region" class="profile-region">IP 属地：—</p>
+                <p id="user-friends-since" class="profile-region"></p>
+              </div>
+            </div>
+            <div class="social-stats" aria-label="对方战绩统计">
+              <div><small>对局</small><strong id="user-games">0</strong></div>
+              <div><small>胜场</small><strong id="user-wins">0</strong></div>
+              <div><small>胜率</small><strong id="user-rate">0%</strong></div>
+              <div><small>最高连胜</small><strong id="user-streak">0</strong></div>
+              <div><small>累计得分</small><strong id="user-points">0</strong></div>
+            </div>
+            <div class="social-actions">
+              <button id="user-relationship-btn" class="btn btn-primary" type="button">添加好友</button>
+              <button id="user-invite-btn" class="btn btn-ghost hidden" type="button">邀请对战</button>
+            </div>
+            <p id="user-action-hint" class="social-muted social-action-hint"></p>
+            <div class="social-section">
+              <div class="social-section-head"><h3>最近战绩</h3><span>最近 10 局</span></div>
+              <div id="user-history" class="match-history"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span class="footer-brand">UDGLINK // FREQUENCY DUEL</span>
+      <button id="share-btn" class="share-btn" type="button">分享 <span aria-hidden="true">↗</span></button>
+      <span class="footer-mark">2000.∞</span>
+    </footer>
+  </main>
+
+  <div id="leaderboard-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+    <div class="modal-card pixel-card">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">UDGLINK_RANKING.EXE</span>
+        <span class="win-tag">TOP</span>
+      </div>
+      <div class="modal-body">
+        <span class="kicker">排行榜 / LEADERBOARD</span>
+        <h2 id="leaderboard-title">耳朵最灵的人。</h2>
+        <p id="leaderboard-desc" class="modal-desc">按综合分排序：胜率 × 局数 ÷ (局数 + 2)；至少完成 1 局。</p>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+        <div class="modal-actions">
+          <button id="leaderboard-close-btn" class="btn btn-ghost" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="artists-modal" class="modal artists-modal hidden" role="dialog" aria-modal="true" aria-labelledby="artists-title">
+    <div class="modal-card pixel-card artists-card">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">UDGLINK_ARTISTS.EXE</span>
+        <span class="win-tag">ROSTER</span>
+      </div>
+      <div class="modal-body artists-body">
+        <div class="artists-head">
+          <div>
+            <span class="kicker">音乐人名册 / ARTISTS</span>
+            <h2 id="artists-title">谁在这个频段？</h2>
+            <p class="modal-desc">题目曲库来自名册内的网易云音乐人；名册由管理员通过网易云分享链接维护。</p>
+          </div>
+          <button id="artists-close-btn" class="btn btn-ghost" type="button">返回</button>
+        </div>
+        <div class="artists-stats" id="artists-stats">正在读取名册…</div>
+        <div class="artists-toolbar">
+          <label class="artists-search" for="artists-search">
+            <span class="sr-only">筛选音乐人</span>
+            <input id="artists-search" type="search" maxlength="60" placeholder="搜索名字 / ID / 别名…" autocomplete="off">
+          </label>
+        </div>
+        <div id="artists-list" class="artists-list" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="share-modal" class="share-modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="share-card pixel-card">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">UDGLINK_SHARE.EXE</span>
+        <span class="win-tag">PNG</span>
+      </div>
+      <div class="share-body">
+        <span class="kicker">分享 / SHARE</span>
+        <h2 id="share-title">把这局甩到群里。</h2>
+        <p id="share-desc" class="share-desc">生成一张带本站二维码的战绩或邀请海报，保存后就能发给朋友。</p>
+        <div class="share-preview">
+          <img id="share-image" alt="UDGLINK 分享海报" width="900" height="1200">
+          <div id="share-loading" class="share-loading">正在生成海报…</div>
+        </div>
+        <p id="share-hint" class="share-hint">手机端也可以长按图片保存。</p>
+        <div class="share-actions">
+          <button id="share-save-btn" class="btn btn-primary" type="button" disabled>保存图片</button>
+          <button id="share-close-btn" class="btn btn-ghost" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notice" class="notice hidden" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    <div class="notice-card pixel-card">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">SYSTEM_MSG</span>
+        <span class="win-tag">!</span>
+      </div>
+      <div class="notice-body">
+        <span class="kicker">提示</span>
+        <h2 id="notice-title">—</h2>
+        <p id="notice-message">—</p>
+        <div id="notice-actions" class="notice-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="invite-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+    <div class="modal-card pixel-card invite-card">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title">UDGLINK_INVITE.EXE</span>
+        <span id="invite-tag" class="win-tag">LIVE</span>
+      </div>
+      <div class="modal-body invite-body">
+        <span class="kicker">对战邀请 / INVITE</span>
+        <div class="invite-person">
+          <span id="invite-avatar" class="avatar social-avatar" aria-hidden="true">?</span>
+          <div>
+            <h2 id="invite-title">—</h2>
+            <p id="invite-meta" class="social-muted">—</p>
+          </div>
+        </div>
+        <p id="invite-message" class="invite-message">—</p>
+        <p id="invite-countdown" class="invite-countdown" role="status">30 秒内有效</p>
+        <div class="modal-actions">
+          <button id="invite-accept-btn" class="btn btn-primary" type="button">接受并开战</button>
+          <button id="invite-decline-btn" class="btn btn-ghost" type="button">拒绝</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聊天抽屉草图 · UDGLINK</title>
+<style>
+@font-face {
+  font-family: 'Fusion Pixel';
+  src: url('../../public/fusion-pixel-zh-hans-12px.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg: #08040f;
+  --bg-2: #130a25;
+  --ink: #0a0614;
+  --paper: #ece4ff;
+  --cream: #f4f0ff;
+  --acid: #d7ff3f;
+  --violet: #a77bff;
+  --purple: #7b3cff;
+  --cyan: #5cf2ff;
+  --pink: #ff4fd8;
+  --muted: #9b8fc0;
+  --line: #35234f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background:
+    radial-gradient(circle at 90% 4%, rgba(123,60,255,.36), transparent 32%),
+    radial-gradient(circle at 4% 40%, rgba(92,242,255,.12), transparent 28%),
+    #08040f;
+  color: var(--cream);
+  font-family: 'Fusion Pixel', 'Microsoft YaHei', monospace;
+  -webkit-font-smoothing: none;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(167,123,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,123,255,.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, #000, transparent 90%);
+}
+.board { position: relative; width: 1280px; margin: 0 auto; padding: 34px 42px 38px; }
+.board-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.kicker { color: var(--cyan); font-size: 11px; letter-spacing: .12em; }
+.board h1 { margin: 7px 0 6px; font-size: 34px; line-height: 1.25; font-weight: 900; letter-spacing: .02em; }
+.board h1 em { color: var(--acid); font-style: normal; }
+.board-sub { margin: 0; color: #b9afd4; font-size: 13px; line-height: 1.7; }
+.stamp { flex: none; padding: 8px 12px; background: var(--acid); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 #000; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.main { display: grid; grid-template-columns: 390px 390px 1fr; gap: 26px; align-items: start; }
+.phone-col { min-width: 0; }
+.phone-label { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--cream); font-size: 14px; }
+.phone-label span { display: inline-grid; place-items: center; width: 23px; height: 23px; background: var(--violet); color: var(--ink); border: 2px solid var(--ink); font-size: 11px; font-weight: 700; }
+.phone-label small { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 400; }
+.phone {
+  position: relative; height: 790px; overflow: hidden;
+  background: var(--bg);
+  border: 3px solid #4b2e7a;
+  box-shadow: 8px 8px 0 #000;
+}
+.phone::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(244,240,255,.08); }
+.game-bg { position: absolute; inset: 0; padding: 10px 11px; overflow: hidden; }
+.mock-topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 10px; letter-spacing: .05em; }
+.mock-topline b { color: var(--acid); font-weight: 400; }
+.scoreboard { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 7px; padding: 10px 11px; background: #130a26; border: 2px solid #5a3b8f; box-shadow: 4px 4px 0 #000; }
+.player { min-width: 0; }
+.player.opponent { text-align: left; }
+.player.you { text-align: right; }
+.player-label { display: block; font-size: 9px; color: var(--pink); letter-spacing: .08em; }
+.player.you .player-label { color: var(--cyan); }
+.player-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 1.5; }
+.player-sub { display: block; color: var(--muted); font-size: 10px; }
+.player-score { display: block; margin-top: 3px; color: var(--acid); font-size: 28px; line-height: 1.1; }
+.vs { color: var(--pink); font-size: 12px; font-weight: 700; }
+.progress-card { margin-top: 10px; padding: 8px 10px 10px; background: #f0e9ff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--purple); }
+.progress-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; }
+.progress-meta b { color: #5a259e; font-size: 16px; }
+.progress-track { height: 8px; margin-top: 6px; background: #c7b6ee; border: 1px solid var(--ink); }
+.progress-bar { width: 64%; height: 100%; background: var(--pink); }
+.play-panel { margin-top: 12px; padding: 12px 13px 14px; background: linear-gradient(180deg, #f8f4ff, #e8dfff); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 #000; }
+.play-kicker { color: #5b3bb5; font-size: 10px; letter-spacing: .08em; }
+.play-title { margin: 4px 0 10px; font-size: 18px; line-height: 1.4; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.option { padding: 10px 8px; background: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 #b8a8df; font-size: 13px; line-height: 1.35; text-align: left; }
+.option.picked { background: var(--acid); }
+.play-status { margin: 9px 0 0; color: #5a259e; font-size: 11px; }
+.chat-launcher { position: absolute; right: 15px; bottom: 30px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 13px; background: var(--acid); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 #000; font-size: 14px; font-weight: 700; }
+.chat-launcher::before { content: ''; width: 14px; height: 11px; background: var(--ink); clip-path: polygon(0 0,100% 0,100% 75%,35% 75%,10% 100%,10% 75%,0 75%); }
+.launcher-label { display: flex; flex-direction: column; line-height: 1.25; }
+.launcher-label small { font-size: 9px; letter-spacing: .08em; font-weight: 400; }
+.unread { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--pink); color: var(--ink); border: 2px solid var(--ink); font-size: 12px; }
+.bottom-note { position: absolute; left: 15px; right: 15px; bottom: 14px; color: #9b8fc0; font-size: 10px; text-align: center; }
+.scrim { position: absolute; inset: 0; background: rgba(8,4,15,.68); backdrop-filter: blur(1.5px); }
+.drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; display: flex; flex-direction: column; background: #10081f; border-top: 3px solid var(--acid); box-shadow: 0 -6px 0 #000; }
+.drawer-grip { width: 44px; height: 5px; margin: 8px auto 3px; background: #5a3b8f; }
+.drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 13px 9px; border-bottom: 1px solid var(--line); }
+.drawer-title { display: flex; flex-direction: column; gap: 2px; }
+.drawer-title strong { color: var(--cyan); font-size: 14px; font-weight: 700; letter-spacing: .05em; }
+.drawer-title small { color: var(--muted); font-size: 10px; }
+.drawer-close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0 0 2px; background: transparent; color: var(--cream); border: 2px solid var(--line); font-family: Arial, sans-serif; font-size: 21px; line-height: 1; }
+.drawer-messages { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; padding: 12px 13px; overflow: hidden; }
+.bubble { max-width: 84%; padding: 7px 9px; font-size: 12px; line-height: 1.55; border: 2px solid #3d2a61; background: #1b1030; color: #e9e4ff; overflow-wrap: anywhere; }
+.bubble.you { align-self: flex-end; background: var(--violet); color: var(--ink); border-color: var(--ink); box-shadow: 2px 2px 0 #000; }
+.bubble .who { display: block; margin-bottom: 2px; color: var(--acid); font-size: 9px; letter-spacing: .05em; }
+.bubble.you .who { color: #2a1560; }
+.bubble.system { align-self: center; max-width: 96%; padding: 4px 8px; background: transparent; border-color: transparent; color: var(--muted); font-size: 10px; text-align: center; }
+.drawer-form { display: flex; gap: 7px; padding: 9px 13px 8px; border-top: 1px solid var(--line); }
+.drawer-form input { flex: 1; min-width: 0; height: 40px; padding: 0 9px; background: #fff; color: var(--ink); border: 2px solid var(--ink); font: inherit; font-size: 12px; }
+.drawer-form input::placeholder { color: #8b82a8; }
+.drawer-form button { flex: none; padding: 0 12px; background: var(--acid); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 #000; font: inherit; font-size: 12px; font-weight: 700; }
+.drawer-foot { padding: 0 13px 12px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.note { padding: 13px 14px; background: #130a25; border: 2px solid var(--line); box-shadow: 4px 4px 0 #000; }
+.note.acid { border-color: var(--acid); }
+.note h2 { margin: 0 0 8px; color: var(--acid); font-size: 14px; line-height: 1.5; }
+.note p { margin: 0; color: #d8d0eb; font-size: 12px; line-height: 1.75; }
+.note ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.note li { position: relative; padding-left: 12px; color: #d8d0eb; font-size: 12px; line-height: 1.7; }
+.note li::before { content: '▸'; position: absolute; left: 0; color: var(--pink); }
+.note li b { color: var(--cream); font-weight: 400; }
+.rule { display: flex; align-items: center; gap: 7px; margin: 6px 0; padding: 6px 8px; background: #08040f; border: 1px dashed #4b2e7a; font-size: 11px; line-height: 1.5; }
+.rule b { color: var(--cyan); font-weight: 400; }
+.rule span { color: var(--muted); }
+.desktop-mini { display: grid; grid-template-columns: 1.2fr .8fr; gap: 7px; margin: 9px 0 0; }
+.mini-panel { min-height: 78px; padding: 7px; background: #08040f; border: 2px solid #4b2e7a; font-size: 10px; line-height: 1.5; color: var(--muted); }
+.mini-panel b { display: block; margin-bottom: 4px; color: var(--cream); font-size: 10px; font-weight: 400; }
+.mini-chat { border-color: var(--acid); color: var(--acid); }
+.mini-bar { height: 5px; margin-top: 5px; background: #2a1750; }
+.mini-bar::before { content: ''; display: block; width: 58%; height: 100%; background: var(--pink); }
+.mini-msg { height: 6px; margin-top: 5px; background: #2a1750; }
+.mini-msg.short { width: 66%; }
+.mini-msg.acid { background: var(--acid); width: 78%; margin-left: auto; }
+.caption { margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.footer { margin-top: 26px; color: #8c80aa; font-size: 11px; line-height: 1.6; display: flex; justify-content: space-between; gap: 20px; }
+.footer b { color: var(--violet); font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <div>
+      <div class="kicker">UDGLINK // DESIGN SKETCH // COMMS</div>
+      <h1>聊天抽屉 · <em>移动端草图</em></h1>
+      <p class="board-sub">只把窄屏聊天从题目下方挪到可随时拉起的底部抽屉；宽屏仍用常驻侧栏。</p>
+    </div>
+    <div class="stamp">仅移动端 &lt; 900px</div>
+  </header>
+
+  <div class="main">
+    <section class="phone-col">
+      <div class="phone-label"><span>01</span> 默认：不遮挡题目 <small>入口 + 未读数</small></div>
+      <div class="phone">
+        <div class="game-bg">
+          <div class="mock-topline"><span>UDGLINK / 对局</span><b>已连接 · 在线 11</b></div>
+          <div class="scoreboard">
+            <div class="player opponent">
+              <span class="player-label">RIVAL / 对手</span>
+              <strong class="player-name">night_404</strong>
+              <span class="player-sub">22 岁 · 浙江</span>
+              <span class="player-score">10</span>
+            </div>
+            <span class="vs">VS</span>
+            <div class="player you">
+              <span class="player-label">YOU / 你</span>
+              <strong class="player-name">测试听众</strong>
+              <span class="player-sub">22 岁 · 未知</span>
+              <span class="player-score">20</span>
+            </div>
+          </div>
+          <div class="progress-card">
+            <div class="progress-meta"><span>第 4 / 10 题</span><b>6.4s</b></div>
+            <div class="progress-track"><div class="progress-bar"></div></div>
+          </div>
+          <div class="play-panel">
+            <div class="play-kicker">试听片段 / CLIP</div>
+            <div class="play-title">听 10 秒，选出歌名。</div>
+            <div class="options">
+              <div class="option picked">A. 夜航星</div>
+              <div class="option">B. 霓虹陷阱</div>
+              <div class="option">C. 凌晨三点</div>
+              <div class="option">D. 失真信号</div>
+            </div>
+            <p class="play-status">已作答 · 等待对手揭晓</p>
+          </div>
+        </div>
+        <div class="chat-launcher"><span class="launcher-label"><small>COMMS</small>聊天</span><span class="unread">2</span></div>
+        <div class="bottom-note">底部只留一个小入口，不挤占答题区</div>
+      </div>
+    </section>
+
+    <section class="phone-col">
+      <div class="phone-label"><span>02</span> 点开：底部抽屉 <small>覆盖而非重排</small></div>
+      <div class="phone">
+        <div class="game-bg">
+          <div class="mock-topline"><span>UDGLINK / 对局</span><b>已连接 · 在线 11</b></div>
+          <div class="scoreboard">
+            <div class="player opponent">
+              <span class="player-label">RIVAL / 对手</span>
+              <strong class="player-name">night_404</strong>
+              <span class="player-sub">22 岁 · 浙江</span>
+              <span class="player-score">10</span>
+            </div>
+            <span class="vs">VS</span>
+            <div class="player you">
+              <span class="player-label">YOU / 你</span>
+              <strong class="player-name">测试听众</strong>
+              <span class="player-sub">22 岁 · 未知</span>
+              <span class="player-score">20</span>
+            </div>
+          </div>
+          <div class="progress-card">
+            <div class="progress-meta"><span>第 4 / 10 题</span><b>6.4s</b></div>
+            <div class="progress-track"><div class="progress-bar"></div></div>
+          </div>
+          <div class="play-panel">
+            <div class="play-kicker">试听片段 / CLIP</div>
+            <div class="play-title">听 10 秒，选出歌名。</div>
+            <div class="options">
+              <div class="option picked">A. 夜航星</div>
+              <div class="option">B. 霓虹陷阱</div>
+              <div class="option">C. 凌晨三点</div>
+              <div class="option">D. 失真信号</div>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="drawer">
+          <div class="drawer-grip"></div>
+          <div class="drawer-head">
+            <div class="drawer-title">
+              <strong>COMMS / 边听边聊</strong>
+              <small>对局内随时可发 · 每 2 秒 1 条</small>
+            </div>
+            <button class="drawer-close" type="button" aria-label="收起聊天">×</button>
+          </div>
+          <div class="drawer-messages">
+            <div class="bubble"><span class="who">night_404</span>这前奏我好像听过</div>
+            <div class="bubble you"><span class="who">你</span>别抢，让我想想</div>
+            <div class="bubble"><span class="who">night_404</span>像上周循环的那首</div>
+            <div class="bubble you"><span class="who">你</span>是 C 吗？</div>
+            <div class="bubble system">打开抽屉不会暂停题目，计时照常</div>
+          </div>
+          <div class="drawer-form">
+            <input type="text" placeholder="发送一条弹幕…" aria-label="聊天内容">
+            <button type="button">发送</button>
+          </div>
+          <div class="drawer-foot">输入框不自动聚焦；键盘弹起时抽屉按 dvh 收缩</div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="note acid">
+        <h2>结论：移动端有必要，桌面不用</h2>
+        <p>当前聊天在题目下方，10 秒作答时要么看不到、要么得滚动；底部抽屉能随时看消息，又不重排题目和倒计时。</p>
+      </div>
+      <div class="note">
+        <h2>为什么是底部抽屉</h2>
+        <ul>
+          <li><b>不遮挡核心操作</b>：收起时只占一个小入口；展开时覆盖下半屏，顶部比分/倒计时仍可见。</li>
+          <li><b>不打断答题</b>：不用滚动页面，不会因为聊天把选项挤走。</li>
+          <li><b>注意力可控</b>：默认不自动展开，只显示未读数字；点开才看消息。</li>
+        </ul>
+      </div>
+      <div class="note">
+        <h2>断点策略</h2>
+        <div class="rule"><b>&lt; 900px</b><span>底部抽屉 + 悬浮入口</span></div>
+        <div class="rule"><b>≥ 900px</b><span>题目与聊天并排，聊天常驻右栏</span></div>
+        <div class="desktop-mini" aria-hidden="true">
+          <div class="mini-panel"><b>题目 / 选项</b>听 10 秒<div class="mini-bar"></div><div class="mini-msg"></div><div class="mini-msg short"></div></div>
+          <div class="mini-panel mini-chat"><b>COMMS 聊天</b><div class="mini-msg acid"></div><div class="mini-msg"></div><div class="mini-msg acid"></div></div>
+        </div>
+        <div class="caption">宽屏不做抽屉：内容已经放得下，抽屉反而多一次点击。</div>
+      </div>
+      <div class="note">
+        <h2>交互细节</h2>
+        <ul>
+          <li>不自动聚焦输入框，避免一打开就弹键盘。</li>
+          <li>点遮罩 / Esc 收起；打开时清未读，关闭时保留草稿。</li>
+          <li>结算浮层的「继续聊天」直接拉起抽屉；重开下一局时自动收起。</li>
+          <li>对手离开后抽屉只读并保留历史；房间空闲超时则关闭并回首页提示。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <span><b>SKETCH ONLY</b> · 静态草图，未改正式页面，未部署</span>
+    <span>UDGLINK · PIXEL / Y2K / FREQUENCY DUEL</span>
+  </footer>
+</div>
+</body>
+</html>

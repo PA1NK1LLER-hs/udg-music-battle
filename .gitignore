@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# local runtime data and databases
+data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# local tooling, logs, cookies, generated verification artifacts
+.tmp/
+output/
+*.log
+*.cookies
+
+# secrets and local environment
+.env
+.env.*
+!.env.example
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

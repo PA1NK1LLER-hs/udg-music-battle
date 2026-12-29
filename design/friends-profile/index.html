@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08040f">
+  <meta name="description" content="UDGLINK 玩家档案、好友频道与在线对战邀请页面设计预览">
+  <title>UDGLINK — 玩家档案与好友频道 · 页面预览</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="av-mira" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#d7ff3f"/>
+        <rect x="4" y="2" width="8" height="2" fill="#2b1550"/>
+        <rect x="3" y="4" width="2" height="5" fill="#2b1550"/>
+        <rect x="11" y="4" width="2" height="5" fill="#2b1550"/>
+        <rect x="5" y="4" width="6" height="7" fill="#f4f0ff"/>
+        <rect x="6" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="9" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="7" y="9" width="2" height="1" fill="#ff4fd8"/>
+        <rect x="4" y="11" width="8" height="4" fill="#7b3cff"/>
+        <rect x="6" y="12" width="4" height="1" fill="#5cf2ff"/>
+        <rect x="3" y="6" width="1" height="2" fill="#5cf2ff"/>
+        <rect x="12" y="6" width="1" height="2" fill="#5cf2ff"/>
+        <rect x="5" y="3" width="1" height="1" fill="#a77bff"/>
+      </symbol>
+      <symbol id="av-night" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#5cf2ff"/>
+        <rect x="3" y="2" width="10" height="2" fill="#130a25"/>
+        <rect x="2" y="4" width="2" height="5" fill="#130a25"/>
+        <rect x="12" y="4" width="2" height="5" fill="#130a25"/>
+        <rect x="5" y="4" width="6" height="7" fill="#f4f0ff"/>
+        <rect x="6" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="9" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="7" y="9" width="2" height="1" fill="#7b3cff"/>
+        <rect x="4" y="11" width="8" height="4" fill="#7b3cff"/>
+        <rect x="6" y="12" width="4" height="1" fill="#d7ff3f"/>
+        <rect x="2" y="9" width="2" height="2" fill="#d7ff3f"/>
+        <rect x="12" y="9" width="2" height="2" fill="#d7ff3f"/>
+      </symbol>
+      <symbol id="av-koi" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#ff4fd8"/>
+        <rect x="4" y="2" width="8" height="2" fill="#130a25"/>
+        <rect x="3" y="4" width="10" height="2" fill="#130a25"/>
+        <rect x="4" y="6" width="8" height="6" fill="#f4f0ff"/>
+        <rect x="5" y="7" width="1" height="2" fill="#0a0614"/>
+        <rect x="10" y="7" width="1" height="2" fill="#0a0614"/>
+        <rect x="7" y="10" width="2" height="1" fill="#ff4fd8"/>
+        <rect x="4" y="12" width="8" height="4" fill="#5cf2ff"/>
+        <rect x="3" y="5" width="1" height="3" fill="#d7ff3f"/>
+        <rect x="12" y="5" width="1" height="3" fill="#d7ff3f"/>
+      </symbol>
+      <symbol id="av-cat" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#ff8a3d"/>
+        <rect x="3" y="2" width="2" height="3" fill="#0a0614"/>
+        <rect x="11" y="2" width="2" height="3" fill="#0a0614"/>
+        <rect x="4" y="4" width="8" height="7" fill="#f4f0ff"/>
+        <rect x="5" y="6" width="2" height="1" fill="#0a0614"/>
+        <rect x="9" y="6" width="2" height="1" fill="#0a0614"/>
+        <rect x="7" y="9" width="2" height="1" fill="#0a0614"/>
+        <rect x="4" y="11" width="8" height="5" fill="#130a25"/>
+        <rect x="0" y="8" width="3" height="1" fill="#f4f0ff"/>
+        <rect x="13" y="8" width="3" height="1" fill="#f4f0ff"/>
+      </symbol>
+      <symbol id="av-changzhen" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#a77bff"/>
+        <rect x="4" y="2" width="8" height="2" fill="#130a25"/>
+        <rect x="5" y="4" width="6" height="7" fill="#f4f0ff"/>
+        <rect x="4" y="6" width="8" height="2" fill="#d7ff3f"/>
+        <rect x="6" y="6" width="1" height="1" fill="#0a0614"/>
+        <rect x="9" y="6" width="1" height="1" fill="#0a0614"/>
+        <rect x="7" y="9" width="2" height="1" fill="#7b3cff"/>
+        <rect x="4" y="11" width="8" height="4" fill="#130a25"/>
+        <rect x="6" y="12" width="4" height="1" fill="#5cf2ff"/>
+      </symbol>
+      <symbol id="av-miao" viewBox="0 0 16 16">
+        <rect width="16" height="16" fill="#7b3cff"/>
+        <rect x="2" y="4" width="2" height="6" fill="#5cf2ff"/>
+        <rect x="12" y="4" width="2" height="6" fill="#5cf2ff"/>
+        <rect x="4" y="2" width="8" height="2" fill="#d7ff3f"/>
+        <rect x="5" y="4" width="6" height="7" fill="#f4f0ff"/>
+        <rect x="6" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="9" y="6" width="1" height="2" fill="#0a0614"/>
+        <rect x="7" y="9" width="2" height="1" fill="#ff4fd8"/>
+        <rect x="4" y="11" width="8" height="4" fill="#5cf2ff"/>
+        <rect x="6" y="12" width="4" height="1" fill="#130a25"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="proto-bar" aria-label="设计预览切换">
+    <strong>DESIGN PREVIEW</strong>
+    <span class="demo-notice">演示预览 · 非真实用户数据</span>
+    <button type="button" data-view="profile">我的资料</button>
+    <button type="button" data-view="friends">好友频道</button>
+    <button type="button" data-view="other" data-user="night">他人战绩</button>
+    <button type="button" data-action="preview-incoming">收到邀请</button>
+    <span class="proto-tip">可点击 · 仅设计稿，不连接后端</span>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>UDGLINK PLAYER NETWORK</span><i>✦</i><span>我的档案</span><i>✦</i><span>好友频道</span><i>✦</i><span>ONLINE INVITE</span><i>✦</i><span>10 SECONDS</span><i>✦</i><span>先答对 +10</span><i>✦</i><span>后答对 +6</span><i>✦</i>
+      <span>UDGLINK PLAYER NETWORK</span><i>✦</i><span>我的档案</span><i>✦</i><span>好友频道</span><i>✦</i><span>ONLINE INVITE</span><i>✦</i><span>10 SECONDS</span><i>✦</i><span>先答对 +10</span><i>✦</i><span>后答对 +6</span><i>✦</i>
+    </div>
+  </div>
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" data-view="profile" aria-label="UDGLINK 我的资料">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <span class="brand-word">UDG<em>//</em>LINK</span>
+        <span class="brand-sub"><small>FREQ.2000</small><small>PLAYER NET</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-link" type="button" data-view="home">开始对战</button>
+        <button class="nav-link" type="button" data-view="friends" data-nav="friends">找朋友 <i class="nav-dot" aria-hidden="true"></i></button>
+        <button class="nav-link" type="button" data-view="library">音乐人名册</button>
+        <button class="nav-link" type="button" data-view="profile" data-nav="profile">我的资料</button>
+      </nav>
+      <button class="user-chip" type="button" data-view="profile" aria-label="打开我的资料">
+        <span class="mini-avatar" aria-hidden="true"><svg><use id="chipAvatar" href="#av-mira"></use></svg></span>
+        <span class="user-name" id="chipName">MIRA_7</span>
+        <i class="status-dot" aria-label="在线"></i>
+      </button>
+    </header>
+
+    <nav class="mobile-tabs" aria-label="移动端主导航">
+      <button class="mobile-tab" type="button" data-view="home">开始对战</button>
+      <button class="mobile-tab" type="button" data-view="friends" data-nav="friends">找朋友</button>
+      <button class="mobile-tab" type="button" data-view="library">音乐人名册</button>
+      <button class="mobile-tab" type="button" data-view="profile" data-nav="profile">我的资料</button>
+    </nav>
+
+    <main class="app">
+      <!-- ============ MY PROFILE ============ -->
+      <section class="screen" data-screen="profile" aria-label="我的资料">
+        <div class="page-head">
+          <div>
+            <p class="page-kicker"><span class="kicker-line" aria-hidden="true"></span>PLAYER FILE / 01</p>
+            <h1 class="page-title">我的<span class="acid">档案</span></h1>
+            <p class="page-lead" id="profileLead">你的玩家名片与战绩都在这一页。默认只读展示，不会自动弹出输入法；点「编辑资料」才会进入编辑。</p>
+          </div>
+          <div class="head-aside">
+            <span class="head-chip"><i class="status-dot" aria-hidden="true"></i>在线 · 空闲</span>
+          </div>
+        </div>
+
+        <div class="layout">
+          <div class="pixel-card player-card">
+            <div class="window-bar" aria-hidden="true">
+              <span class="win-dots"><i></i><i></i><i></i></span>
+              <span class="win-title">ID-CARD.EXE</span>
+              <span class="win-tag" id="profileCardTag">READ-ONLY</span>
+            </div>
+            <div class="card-body">
+              <div id="profileReadView">
+                <div class="player-head">
+                  <div class="avatar-lg" aria-hidden="true"><svg><use id="meAvatar" href="#av-mira"></use></svg></div>
+                  <div class="player-head-main">
+                    <h2 class="player-name" id="meName">MIRA_7</h2>
+                    <div class="badge-row">
+                      <span class="badge acid"><i class="status-dot" aria-hidden="true"></i>在线</span>
+                      <span class="badge">LV.07 · SOUND CHASER</span>
+                    </div>
+                  </div>
+                </div>
+                <dl class="meta-grid">
+                  <div class="meta-cell">
+                    <dt>AGE / 年龄</dt>
+                    <dd id="meAge">21</dd>
+                  </div>
+                  <div class="meta-cell">
+                    <dt>GENDER / 性别</dt>
+                    <dd id="meGender">女</dd>
+                  </div>
+                  <div class="meta-cell">
+                    <dt>REGION / 地区</dt>
+                    <dd id="meRegion">广东</dd>
+                  </div>
+                </dl>
+                <button class="wechat-row" type="button" id="meWechatBtn" data-action="copy-wechat" aria-label="点击复制微信号">
+                  <span class="wechat-tag">WECHAT</span>
+                  <span class="wechat-value" id="meWechatValue">mira_sound</span>
+                  <span class="wechat-copy">点击复制</span>
+                </button>
+                <hr class="card-rule">
+                <div class="profile-actions">
+                  <button class="btn btn-primary" type="button" data-action="edit-profile">编辑资料</button>
+                </div>
+                <div class="card-id">
+                  <span>PLAYER ID // UDG-1042</span>
+                  <span>JOINED 2026.10</span>
+                </div>
+              </div>
+
+              <div class="hidden" id="profileEditView">
+                <form id="profileForm" novalidate>
+                  <div class="form-grid">
+                    <label class="field" for="editNick">
+                      <span class="field-label"><span>昵称</span><small>必填</small></span>
+                      <input class="input" id="editNick" name="nickname" maxlength="12" autocomplete="off">
+                    </label>
+                    <label class="field" for="editAge">
+                      <span class="field-label"><span>年龄</span><small>必填</small></span>
+                      <input class="input" id="editAge" name="age" type="number" min="1" max="120" inputmode="numeric">
+                    </label>
+                    <label class="field" for="editGender">
+                      <span class="field-label"><span>性别</span><small>必填</small></span>
+                      <select class="input" id="editGender" name="gender">
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                        <option value="其他">其他</option>
+                        <option value="保密">保密</option>
+                      </select>
+                    </label>
+                    <label class="field" for="editWechat">
+                      <span class="field-label"><span>微信号</span><small>选填</small></span>
+                      <input class="input" id="editWechat" name="wechat" maxlength="40" autocomplete="off" placeholder="留空则不显示">
+                    </label>
+                  </div>
+                  <p class="field-hint">微信号只对你和对局中的对手展示，公开档案不会显示。地区由 IP 自动识别，暂不支持手动修改。</p>
+                  <p class="form-error" id="profileFormError" role="alert"></p>
+                  <div class="profile-actions">
+                    <button class="btn btn-primary" type="submit">保存资料</button>
+                    <button class="btn btn-outline" type="button" data-action="cancel-edit">取消</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="stat-grid" aria-label="我的战绩">
+              <div class="stat-tile">
+                <span class="stat-label">对局 / GAMES</span>
+                <strong class="stat-value">128</strong>
+                <span class="stat-sub">全部对局</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">胜场 / WINS</span>
+                <strong class="stat-value">86</strong>
+                <span class="stat-sub">胜 86 · 负 42</span>
+              </div>
+              <div class="stat-tile is-acid">
+                <span class="stat-label">胜率 / RATE</span>
+                <strong class="stat-value">67%</strong>
+                <span class="stat-sub">最近 10 场 70%</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">最高连胜</span>
+                <strong class="stat-value">8</strong>
+                <span class="stat-sub">BEST STREAK</span>
+              </div>
+            </div>
+
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">MATCH_LOG.EXE</span>
+                <span class="win-tag">LAST 3</span>
+              </div>
+              <div class="card-body">
+                <div class="panel-head">
+                  <h2 class="panel-title">最近战绩</h2>
+                  <span class="panel-sub">RANKED MATCHES</span>
+                </div>
+                <div class="points-strip"><span>累计得分</span><strong>9,420</strong></div>
+                <div class="match-row">
+                  <span class="result-badge win" aria-label="胜">W</span>
+                  <div class="match-main">
+                    <span class="match-opponent">vs 夜航耳机</span>
+                    <span class="match-meta">经典 10 题 · 12-28 21:06</span>
+                  </div>
+                  <span class="match-score">8 : 5</span>
+                </div>
+                <div class="match-row">
+                  <span class="result-badge win" aria-label="胜">W</span>
+                  <div class="match-main">
+                    <span class="match-opponent">vs 低音猫</span>
+                    <span class="match-meta">经典 10 题 · 12-27 22:18</span>
+                  </div>
+                  <span class="match-score">9 : 4</span>
+                </div>
+                <div class="match-row">
+                  <span class="result-badge loss" aria-label="负">L</span>
+                  <div class="match-main">
+                    <span class="match-opponent">vs Koi_7</span>
+                    <span class="match-meta">经典 10 题 · 12-27 21:52</span>
+                  </div>
+                  <span class="match-score">4 : 7</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">FRIENDS.EXE</span>
+                <span class="win-tag" id="snapshotWinTag">2 ONLINE</span>
+              </div>
+              <div class="card-body">
+                <div class="snapshot-row">
+                  <div class="snapshot-avatars" aria-hidden="true">
+                    <span class="snapshot-avatar"><svg><use href="#av-night"></use></svg></span>
+                    <span class="snapshot-avatar"><svg><use href="#av-koi"></use></svg></span>
+                    <span class="snapshot-avatar"><svg><use href="#av-cat"></use></svg></span>
+                  </div>
+                  <div class="snapshot-text">
+                    <strong>好友都在这里</strong>
+                    <span id="snapshotOnlineText">夜航耳机、Koi_7 正在线</span>
+                  </div>
+                </div>
+                <div class="inline-actions snapshot-actions">
+                  <button class="btn btn-outline btn-small" type="button" data-view="friends">去好友频道 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FRIENDS ============ -->
+      <section class="screen" data-screen="friends" aria-label="好友频道">
+        <div class="page-head">
+          <div>
+            <p class="page-kicker"><span class="kicker-line" aria-hidden="true"></span>FRIEND FREQUENCY / 02</p>
+            <h1 class="page-title">好友<span class="acid">频道</span></h1>
+            <p class="page-lead">按昵称找到新歌友，看看谁在线。只有两个人同时在线且对方空闲时，才能发出对战邀请。</p>
+          </div>
+          <div class="head-aside">
+            <span class="head-chip"><i class="status-dot" aria-hidden="true"></i><span id="onlineFriendChip">2 位好友在线</span></span>
+          </div>
+        </div>
+
+        <div class="layout friends">
+          <div class="stack">
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">FIND-PLAYER.EXE</span>
+                <span class="win-tag">LOOKUP</span>
+              </div>
+              <div class="card-body">
+                <form class="search-form" id="searchForm" role="search">
+                  <input class="input" id="searchInput" name="nickname" type="search" maxlength="20" autocomplete="off" placeholder="输入昵称，如：夜航" aria-label="按昵称搜索玩家">
+                  <button class="btn btn-primary" type="submit">搜索</button>
+                </form>
+                <div class="search-meta result-head">
+                  <span id="searchTitle">推荐玩家</span>
+                  <small id="searchCount">3 位</small>
+                </div>
+                <div class="result-list" id="searchResults" aria-live="polite"></div>
+                <p class="search-foot">按昵称模糊搜索，不区分大小写。添加好友不需要对方在线；邀请对战才需要双方同时在线。</p>
+              </div>
+            </div>
+
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">REQUESTS.EXE</span>
+                <span class="win-tag">INBOX</span>
+              </div>
+              <div class="card-body">
+                <div class="panel-head">
+                  <h2 class="panel-title">收到的申请</h2>
+                  <span class="panel-sub" id="requestCount">1 PENDING</span>
+                </div>
+                <div class="request-list" id="requestList" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">FRIENDS.EXE</span>
+                <span class="win-tag">SYNCED</span>
+              </div>
+              <div class="card-body">
+                <div class="friend-card-head">
+                  <div>
+                    <h2 class="panel-title">我的好友</h2>
+                    <p class="panel-sub">点击名字可查看对方档案与战绩</p>
+                  </div>
+                  <span class="online-count"><i class="status-dot" aria-hidden="true"></i><span id="friendCountText">3 位好友 · 2 在线</span></span>
+                </div>
+                <div class="friend-list" id="friendList" aria-live="polite"></div>
+                <div class="rule-strip">
+                  <strong>邀请规则</strong>
+                  <span>只有双方同时在线、且对方当前空闲，才能发出对战邀请。对战中或离线的好友不可邀请；邀请 30 秒内未回应自动失效。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ OTHER PLAYER ============ -->
+      <section class="screen" data-screen="other" aria-label="玩家档案">
+        <div class="page-head">
+          <div>
+            <p class="page-kicker"><span class="kicker-line" aria-hidden="true"></span>SCOUT REPORT / 03</p>
+            <h1 class="page-title">玩家<span class="acid">档案</span></h1>
+            <p class="page-lead">先看看对方的公开战绩，再决定要不要加个好友、一起听一把。</p>
+          </div>
+          <div class="head-aside">
+            <button class="back-link" type="button" data-view="friends">← 返回好友频道</button>
+          </div>
+        </div>
+
+        <div class="layout">
+          <div class="pixel-card player-card">
+            <div class="window-bar" aria-hidden="true">
+              <span class="win-dots"><i></i><i></i><i></i></span>
+              <span class="win-title">PLAYER_CARD.EXE</span>
+              <span class="win-tag">PUBLIC</span>
+            </div>
+            <div class="card-body" id="otherCardBody"></div>
+          </div>
+
+          <div class="stack">
+            <div class="stat-grid" id="otherStats" aria-label="对方战绩"></div>
+            <div class="pixel-card panel-card">
+              <div class="window-bar" aria-hidden="true">
+                <span class="win-dots"><i></i><i></i><i></i></span>
+                <span class="win-title">MATCH_LOG.EXE</span>
+                <span class="win-tag">PUBLIC</span>
+              </div>
+              <div class="card-body">
+                <div class="panel-head">
+                  <h2 class="panel-title">最近战绩</h2>
+                  <span class="panel-sub">LAST 3 MATCHES</span>
+                </div>
+                <div class="points-strip"><span>累计得分</span><strong id="otherPoints">—</strong></div>
+                <div id="otherMatches"></div>
+              </div>
+            </div>
+            <div class="privacy-note">
+              <strong>隐私</strong>
+              <span>公开档案只展示昵称、年龄、性别、地区、在线状态与战绩，不会展示微信号等联系方式。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="preview-foot">
+      <span>UDGLINK // PLAYER NETWORK v0.1 — 演示预览 · 非真实用户数据</span>
+      <span>我的资料 · 好友频道 · 邀请对战</span>
+    </footer>
+  </div>
+
+  <div class="modal" id="inviteModal" hidden>
+    <div class="pixel-card modal-card" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" id="inviteDialog">
+      <div class="window-bar" aria-hidden="true">
+        <span class="win-dots"><i></i><i></i><i></i></span>
+        <span class="win-title" id="inviteWinTitle">INVITE.EXE</span>
+        <span class="win-tag">LIVE</span>
+      </div>
+      <div class="card-body" id="inviteBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
